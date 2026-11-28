@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — YourPen</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <mask id="ypcut"><rect width="96" height="100" fill="#fff"/>
+      <g stroke="#000" stroke-width="6.4" stroke-linecap="round"><line x1="17" y1="44" x2="17" y2="55"/><line x1="32" y1="37" x2="32" y2="62"/>
+      <line x1="48" y1="27" x2="48" y2="110"/><line x1="64" y1="37" x2="64" y2="62"/><line x1="79" y1="44" x2="79" y2="55"/></g></mask>
+    <symbol id="logo" viewBox="0 0 96 100"><polygon points="22,7 74,7 90,43 48,95 6,43" fill="currentColor" stroke="currentColor" stroke-width="12" stroke-linejoin="round" mask="url(#ypcut)"/></symbol>
+  </defs>
+</svg>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="/"><svg><use href="#logo"/></svg>YourPen</a>
+  <div class="nav-links"><a href="/#features">Features</a><a href="download.html" class="keep">Download</a></div>
+</div></nav>
+
+<main class="doc">
+  <h1>Privacy</h1>
+  <p class="muted">Last updated 29 November 2026</p>
+
+  <p>YourPen is a desktop app for writing with your voice. It's built to keep your words on your own Mac.</p>
+
+  <h2>What stays on your Mac</h2>
+  <p>Your dictation history, saved audio (if you keep it), dictionary, snippets, rewrite actions, Scratchpad notes, meeting recordings, transcripts and summaries are stored only on your Mac, in <code>~/Library/Application Support/YourPen</code>. You can export or delete them at any time from YourPen → Settings → Data &amp; privacy.</p>
+
+  <h2>What is sent for processing</h2>
+  <p>To turn speech into text and format it, YourPen sends the audio you record, and the text being written or rewritten, to <b>Groq</b> (or another AI service you choose in Settings), using the API key <b>you</b> provide. That processing is covered by your agreement with that provider. YourPen sends nothing anywhere else.</p>
+
+  <h2>What YourPen collects</h2>
+  <p>Nothing. YourPen has no servers, no accounts and no analytics or tracking. This website uses no cookies or trackers.</p>
+
+  <h2>Team features</h2>
+  <p>If you connect a shared team folder, YourPen reads the shared dictionary, snippets and rewrite actions from it. Usage sharing is off by default. If you turn it on, only your name and weekly numbers (word count, speed, streak) are written to that folder, never what you dictated.</p>
+
+  <h2>Meeting recordings</h2>
+  <p>YourPen asks you to confirm that everyone has agreed before it records a meeting, and shows a recording indicator the whole time. Please follow the consent rules that apply where you and the other participants are.</p>
+
+  <h2>Permissions</h2>
+  <p>YourPen asks macOS for Microphone (to hear you), Accessibility (to type into the app you're using and read text you select) and Input Monitoring (to notice your dictation key). It doesn't record your keystrokes or screen.</p>
+</main>
+
+<footer><div class="wrap">
+  <a class="brand" href="/"><svg style="width:20px;height:21px"><use href="#logo"/></svg>YourPen</a>
+  <span>© 2026 YourPen</span>
+  <span style="margin-left:auto;display:flex;gap:20px"><a href="/">Home</a><a href="download.html">Download</a></span>
+</div></footer>
+</body>
+</html>

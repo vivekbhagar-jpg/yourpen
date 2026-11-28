@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download YourPen for Mac</title>
+<meta name="description" content="Download YourPen for Mac and set it up in three minutes.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <mask id="ypcut"><rect width="96" height="100" fill="#fff"/>
+      <g stroke="#000" stroke-width="6.4" stroke-linecap="round"><line x1="17" y1="44" x2="17" y2="55"/><line x1="32" y1="37" x2="32" y2="62"/>
+      <line x1="48" y1="27" x2="48" y2="110"/><line x1="64" y1="37" x2="64" y2="62"/><line x1="79" y1="44" x2="79" y2="55"/></g></mask>
+    <symbol id="logo" viewBox="0 0 96 100"><polygon points="22,7 74,7 90,43 48,95 6,43" fill="currentColor" stroke="currentColor" stroke-width="12" stroke-linejoin="round" mask="url(#ypcut)"/></symbol>
+  </defs>
+</svg>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="/"><svg><use href="#logo"/></svg>YourPen</a>
+  <div class="nav-links"><a href="/#features">Features</a><a href="/#how">How it works</a><a href="/#faq">FAQ</a></div>
+</div></nav>
+
+<main class="doc">
+  <h1>Download YourPen</h1>
+  <p class="muted" style="font-size:18px">Free for Mac. Set-up takes about three minutes.</p>
+
+  <div class="dlbox">
+    <img src="assets/icon-512.png" alt="YourPen app icon">
+    <div class="meta"><b>YourPen for Mac</b><br><span class="muted">Version 2.0 · 36 MB · macOS 12 or later · Apple Silicon (M1 or newer)</span></div>
+    <a class="btn dark" id="dl" href="https://github.com/vivekbhagar-jpg/yourpen/releases/latest/download/YourPen-mac-arm64.zip">Download</a>
+  </div>
+  <p class="note">Not sure which Mac you have? Apple menu → About This Mac. If it says “Chip: Apple M…”, you're good. Intel Macs aren't supported yet.</p>
+
+  <h2 id="install">Install</h2>
+  <ol>
+    <li>Open the downloaded <b>YourPen-mac-arm64.zip</b> and drag <b>YourPen</b> into your <b>Applications</b> folder.</li>
+    <li>Double-click YourPen. macOS will say it can't be opened because it isn't from the App Store yet. Click <b>Done</b>.</li>
+    <li>Open <b>System Settings → Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b> next to YourPen, then confirm. You only need to do this once.</li>
+  </ol>
+
+  <h2>Set up</h2>
+  <ol>
+    <li><b>Add your free Groq key.</b> Sign in at <a href="https://console.groq.com/keys" rel="noopener">console.groq.com/keys</a>, click <b>Create API Key</b>, and paste it when YourPen asks. The key stays on your Mac.</li>
+    <li><b>Allow three permissions.</b> Click <b>Allow</b> for Microphone, Accessibility and Input Monitoring, and switch YourPen on in each window that opens. When asked, click <b>Restart YourPen</b>.</li>
+    <li><b>Free up the fn key.</b> System Settings → Keyboard → “Press 🌐 key to” → <b>Do Nothing</b>. If you use another dictation app on the same key, quit it.</li>
+    <li><b>Try it.</b> Click into any text box, hold <kbd>fn</kbd>, speak, and let go.</li>
+  </ol>
+
+  <h2>For teams</h2>
+  <p>Ask your team lead for the shared folder, then open YourPen → <b>Team</b> → <b>Choose folder</b>. Shared names, snippets and rewrite actions appear automatically.</p>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><b>Nothing happens when I hold fn:</b> open YourPen → Settings → System and check all three permissions say Allowed, then click Restart YourPen.</li>
+    <li><b>Text isn't pasted:</b> Accessibility permission is missing, or the field blocks pasting. Your text is still on the clipboard, so press <kbd>⌘</kbd><kbd>V</kbd>.</li>
+    <li><b>After updating, the shortcut stopped working:</b> in System Settings → Privacy &amp; Security, remove YourPen from Accessibility and Input Monitoring, then allow it again.</li>
+    <li><b>Need help?</b> In YourPen, open Help → <b>Copy diagnostics</b> and send it with your question.</li>
+  </ul>
+
+  <h2>Verify the download (optional)</h2>
+  <p class="muted">SHA-256 checksum of YourPen-mac-arm64.zip:</p>
+  <p><code id="sha">d09fcc658979460f09908064d392c1360e6412ecd231f9a2b4135b559b59b77a</code></p>
+  <p class="muted" style="font-size:14px">Check it in Terminal with <code>shasum -a 256 ~/Downloads/YourPen-mac-arm64.zip</code>.</p>
+</main>
+
+<footer><div class="wrap">
+  <a class="brand" href="/"><svg style="width:20px;height:21px"><use href="#logo"/></svg>YourPen</a>
+  <span>© 2026 YourPen</span>
+  <span style="margin-left:auto;display:flex;gap:20px"><a href="/">Home</a><a href="privacy.html">Privacy</a></span>
+</div></footer>
+</body>
+</html>
