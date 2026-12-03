@@ -1,0 +1,14 @@
+/* YourPen colours (forest green, golden yellow, white) for the prebuilt admin and unsubscribe pages. */
+:root {
+  --bg: #ffffff; --panel: #f5f8f6; --fg: #0f3d2e;
+  --line: rgb(15 61 46 / 0.13); --glow: rgb(232 185 49 / 0.16); --glow-strong: rgb(15 61 46 / 0.35);
+  --gold: #e8b931; --forest: #0f3d2e;
+}
+.dark {
+  --bg: #0b2e22; --panel: #0f3d2e; --fg: #ffffff;
+  --line: rgb(255 255 255 / 0.1); --glow: rgb(232 185 49 / 0.14); --glow-strong: rgb(232 185 49 / 0.45);
+}
+::selection { background: #e8b931; color: #0f3d2e; }
+/* gold scroll-progress line and focus rings */
+.fixed.inset-x-0.top-0.h-\[2px\] { background: var(--gold) !important; }
+input:focus, select:focus, textarea:focus { outline-color: var(--gold); border-color: var(--gold); }
