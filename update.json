@@ -1,11 +1,11 @@
 {
-  "version": "2.6.0",
+  "version": "2.6.1",
   "download_url": "https://github.com/vivekbhagar-jpg/yourpen/releases/latest/download/YourPen-mac-arm64.zip",
-  "sha256": "c636428533708975635d1b4db9b530d544121ac7162cb419540225ede05484ab",
+  "sha256": "cef8484082183ae3c4d5d2af203b0daeb218ec4a2d2c125c462ab469e92f5ebe",
   "platforms": {
     "macos-arm64": {
       "download_url": "https://github.com/vivekbhagar-jpg/yourpen/releases/latest/download/YourPen-mac-arm64.zip",
-      "sha256": "c636428533708975635d1b4db9b530d544121ac7162cb419540225ede05484ab"
+      "sha256": "cef8484082183ae3c4d5d2af203b0daeb218ec4a2d2c125c462ab469e92f5ebe"
     }
   },
   "page_url": "https://yourpen.in/download.html"
