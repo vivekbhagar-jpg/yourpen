@@ -52,7 +52,7 @@ a { color: var(--maroon); }
 .site-header { background: var(--white); border-bottom: 1px solid var(--line); }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
 .logo { height: 40px; width: auto; display: block; }
-picture { display: contents; }
+picture { display: block; flex: none; }
 .header-right { display: flex; align-items: center; gap: 8px; }
 .header-tag {
   font-size: 13px; font-weight: 600; color: var(--maroon); background: var(--blush);
