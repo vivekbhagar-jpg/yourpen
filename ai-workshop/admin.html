@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NIAT Workshop Admin</title>
+<meta name="description" content="Create AI Workshops for schools, generate exam codes and track results.">
+<meta name="theme-color" content="#991B1B">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="assets/niat-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&display=swap">
+<link rel="stylesheet" href="assets/niat.css">
+<style>
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .page-head h1 { font-size: clamp(26px, 4vw, 34px); font-weight: 700; letter-spacing: -0.02em; }
+  .page-head p { margin: 4px 0 0; }
+  .back { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; text-decoration: none; margin-bottom: 14px; }
+  .back:hover { text-decoration: underline; }
+
+  /* Login */
+  .login { max-width: 440px; margin: 24px auto 0; }
+  .login form { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+
+  /* List */
+  .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .toolbar .input { max-width: 360px; }
+  .group-title { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 24px 0 10px; }
+  .ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .ws-card {
+    display: flex; flex-direction: column; gap: 6px; padding: 18px; text-decoration: none; color: inherit;
+    transition: border-color .15s, transform .15s, box-shadow .15s;
+  }
+  .ws-card:hover { border-color: #D6C6C8; transform: translateY(-1px); box-shadow: 0 2px 4px rgba(69,10,10,.05), 0 12px 28px rgba(69,10,10,.09); }
+  .ws-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .ws-code { font-family: var(--font-mono); font-weight: 700; letter-spacing: .14em; color: var(--maroon); background: var(--blush); padding: 3px 8px; border-radius: 6px; font-size: 14px; }
+  .ws-card h3 { font-size: 18px; font-weight: 700; line-height: 1.3; }
+  .ws-meta, .ws-when { margin: 0; font-size: 14px; }
+  .ws-when { color: var(--ink); font-weight: 500; }
+  .ws-counts { display: flex; gap: 16px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }
+  .ws-counts b { font-family: var(--font-head); color: var(--ink); font-size: 16px; }
+  .empty { text-align: center; padding: 48px 24px; }
+  .empty h2 { font-size: 20px; margin-bottom: 6px; }
+  .empty p { margin: 0 0 18px; }
+
+  /* Create */
+  .create-card { max-width: 760px; }
+  .create-card form { padding: 24px; display: flex; flex-direction: column; gap: 22px; }
+  .step-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .step-title i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; background: var(--maroon); color: #fff; display: grid; place-items: center; font-size: 13px; font-family: var(--font-head); }
+  .combo { position: relative; }
+  .combo-list {
+    position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; margin: 0; padding: 6px; list-style: none;
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: 0 16px 40px rgba(69,10,10,.14);
+    max-height: 340px; overflow: auto;
+  }
+  .combo-list li { padding: 10px 12px; border-radius: 6px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+  .combo-list li[aria-selected="true"], .combo-list li:hover { background: var(--blush); }
+  .combo-list .nm { color: var(--ink); font-weight: 600; font-size: 15px; }
+  .combo-list .sub { font-size: 13px; color: var(--muted); }
+  .combo-list .add { border-top: 1px dashed var(--line); margin-top: 4px; padding-top: 12px; }
+  .combo-list .add .nm { color: var(--maroon); }
+  .combo-list .note { padding: 10px 12px; font-size: 13px; color: var(--muted); cursor: default; }
+  .combo-list .note:hover { background: transparent; }
+  .school-chip { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px solid var(--maroon); background: var(--blush); border-radius: var(--r-sm); }
+  .school-chip b { display: block; color: var(--ink); font-size: 16px; }
+  .school-chip span { font-size: 13px; }
+  .tag-new { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--warn); background: var(--warn-bg); padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+  .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1.5px solid var(--line); border-radius: var(--r-sm); cursor: pointer; background: var(--white); }
+  .choice input { margin-top: 3px; accent-color: var(--maroon); width: 18px; height: 18px; flex: none; }
+  .choice b { display: block; color: var(--ink); }
+  .choice span { font-size: 13px; color: var(--muted); }
+  .choice:has(input:checked) { border-color: var(--maroon); background: var(--blush); }
+  .window-preview { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--cream); border: 1px dashed #E4CFC2; font-size: 14px; color: var(--ink); }
+  .create-actions { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+
+  /* Detail */
+  .detail-head { display: grid; grid-template-columns: 1fr auto; gap: 20px; padding: 24px; }
+  .detail-head h1 { font-size: clamp(22px, 3.4vw, 30px); font-weight: 700; letter-spacing: -0.02em; margin: 8px 0 6px; }
+  .detail-meta { margin: 0; font-size: 15px; }
+  .code-panel {
+    min-width: 260px; padding: 18px 20px; border-radius: var(--r-md); color: #fff; text-align: center;
+    background: radial-gradient(120% 140% at 100% 0%, #B42323 0%, var(--maroon) 45%, var(--maroon-deep) 100%);
+  }
+  .code-panel .lbl { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+  .code-panel .code { font-family: var(--font-mono); font-weight: 900; font-size: 40px; letter-spacing: .16em; line-height: 1.15; margin: 4px 0; padding-left: .16em; }
+  .code-panel .win { font-size: 14px; color: rgba(255,255,255,.88); }
+  .code-panel .cd { margin-top: 8px; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .code-panel.dim { background: linear-gradient(135deg, #64748B, #475569); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 24px 24px; }
+  .actions .sep { flex: 1; }
+
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 16px 0; }
+  .stat { padding: 16px; }
+  .stat b { display: block; font-family: var(--font-head); font-size: 30px; color: var(--ink); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .stat.hl b { color: var(--maroon); }
+
+  .results-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .results-head h2 { font-size: 18px; font-weight: 700; }
+  .results-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { border: 1.5px solid var(--line); background: var(--white); border-radius: var(--r-pill); padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--body); }
+  .chip[aria-pressed="true"] { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+  .results-tools .input { max-width: 260px; min-height: 40px; padding: 8px 12px; margin-left: auto; }
+  .updated { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 10px 16px; background: #FDFBFA; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 12px 16px; border-bottom: 1px solid var(--line); color: var(--ink); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { font-variant-numeric: tabular-nums; }
+  td .sub { display: block; font-size: 12px; color: var(--muted); }
+  .score-cell b { font-family: var(--font-head); font-size: 16px; }
+  .late { font-size: 12px; color: var(--warn); font-weight: 600; }
+
+  /* Present overlay */
+  .present {
+    position: fixed; inset: 0; z-index: 100; color: #fff; overflow: auto;
+    background: radial-gradient(100% 120% at 100% 0%, #B42323 0%, var(--maroon) 45%, var(--maroon-ink) 100%);
+    display: flex; flex-direction: column; padding: 28px clamp(20px, 5vw, 64px);
+  }
+  .present-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .present-top .eyebrow { margin: 0; }
+  .present-close { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.25); }
+  .present-close:hover { background: rgba(255,255,255,.2) !important; }
+  .present-body { flex: 1; display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(24px, 5vw, 72px); align-items: center; }
+  .present h2 { color: #fff; font-size: clamp(24px, 3.4vw, 40px); font-weight: 700; letter-spacing: -0.02em; }
+  .p-step { margin-top: clamp(18px, 3vh, 32px); }
+  .p-step .lbl { font-size: clamp(14px, 1.4vw, 18px); font-weight: 600; color: rgba(255,255,255,.75); text-transform: uppercase; letter-spacing: .08em; }
+  .p-url { font-family: var(--font-head); font-size: clamp(22px, 3vw, 38px); font-weight: 700; word-break: break-all; }
+  .p-code { font-family: var(--font-mono); font-weight: 900; font-size: clamp(64px, 11vw, 150px); letter-spacing: .14em; line-height: 1; color: var(--gold); }
+  .p-side { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .p-qr { background: #fff; padding: 18px; border-radius: 20px; }
+  .p-qr img, .p-qr canvas { display: block; width: min(30vw, 300px) !important; height: auto !important; }
+  .p-timer { text-align: center; }
+  .p-timer b { display: block; font-family: var(--font-head); font-size: clamp(40px, 6vw, 72px); line-height: 1; font-variant-numeric: tabular-nums; }
+  .p-timer span { font-size: 16px; color: rgba(255,255,255,.8); }
+  .p-counts { display: flex; gap: 28px; font-size: 18px; color: rgba(255,255,255,.85); }
+  .p-counts b { font-family: var(--font-head); font-size: 28px; color: #fff; margin-right: 6px; }
+
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    .detail-head { grid-template-columns: 1fr; }
+    .present-body { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 680px) {
+    .choice-row { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .detail-head, .create-card form { padding: 18px 16px; }
+    .actions { padding: 0 16px 18px; }
+    .actions .btn { flex: 1 1 calc(50% - 10px); }
+    .actions .sep { display: none; }
+    .results-tools .input { max-width: none; margin-left: 0; }
+    table, thead, tbody, tr, td { display: block; }
+    thead { display: none; }
+    tr {
+      padding: 12px 16px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 4px 12px;
+      grid-template-areas: "name status" "mobile score" "grade lang" "started submitted";
+    }
+    td { padding: 0; border: 0; }
+    td[data-k="name"] { grid-area: name; } td[data-k="status"] { grid-area: status; }
+    td[data-k="mobile"] { grid-area: mobile; } td[data-k="score"] { grid-area: score; }
+    td[data-k="grade"] { grid-area: grade; } td[data-k="lang"] { grid-area: lang; }
+    td[data-k="started"] { grid-area: started; } td[data-k="submitted"] { grid-area: submitted; }
+    td[data-k="status"], td[data-k="score"], td[data-k="lang"], td[data-k="submitted"] { justify-self: end; text-align: right; }
+    td[data-k="mobile"], td[data-k="grade"], td[data-k="lang"] { font-size: 13px; color: var(--body); }
+    td[data-k="started"], td[data-k="submitted"] { font-size: 12px; color: var(--muted); }
+    .results-head .updated { flex-wrap: wrap; }
+    #dUpdated { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">NIAT AI Workshops · <strong>Admin</strong></div>
+  <header class="site-header">
+    <div class="wrap wide">
+      <a href="#/" aria-label="All workshops"><img class="logo" src="assets/niat-logo.png" alt="NIAT – NxtWave of Innovation in Advanced Technologies" width="163" height="40"></a>
+      <div class="header-right">
+        <span class="header-tag">Workshop Admin</span>
+        <button class="btn btn-ghost btn-sm" type="button" id="logoutBtn" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap wide">
+      <div class="alert alert-warn" id="noEndpoint" hidden style="margin-bottom:16px">
+        <strong>Backend not connected.</strong> Add your Apps Script web app URL to <code>config.js</code> (ENDPOINT) to use the admin page. See README.md.
+      </div>
+
+      <!-- Login -->
+      <section id="view-login" hidden>
+        <div class="card login">
+          <div class="hero">
+            <p class="eyebrow">NIAT AI Workshops</p>
+            <h1>Admin sign-in</h1>
+            <p>Create workshops, generate exam codes and follow results live.</p>
+          </div>
+          <form id="loginForm" novalidate>
+            <div class="field">
+              <label for="adminKey">Admin password</label>
+              <input class="input" id="adminKey" type="password" autocomplete="current-password" required>
+              <span class="error" id="adminKey-err" role="alert"></span>
+            </div>
+            <button class="btn btn-primary" type="submit" id="loginBtn">Sign in</button>
+            <span class="hint">You stay signed in until you close this browser tab.</span>
+          </form>
+        </div>
+      </section>
+
+      <!-- List -->
+      <section id="view-list" hidden>
+        <div class="page-head">
+          <div>
+            <h1>AI Workshops</h1>
+            <p>Each workshop has its own exam code. A code works for one school, for 30 minutes from its start time.</p>
+          </div>
+          <a class="btn btn-primary" href="#/new">+ New workshop</a>
+        </div>
+        <div class="toolbar">
+          <input class="input" id="listSearch" type="search" placeholder="Search school, city or code" aria-label="Search workshops">
+          <span class="updated" id="listUpdated"></span>
+        </div>
+        <div id="listBody"></div>
+      </section>
+
+      <!-- Create -->
+      <section id="view-create" hidden>
+        <a class="back" href="#/">← All workshops</a>
+        <div class="page-head"><div><h1>New AI Workshop</h1><p>Set up the school and exam slot. The access code is generated automatically.</p></div></div>
+        <div class="card create-card">
+          <form id="createForm" novalidate>
+            <div>
+              <div class="step-title"><i>1</i>School</div>
+              <div id="schoolPick">
+                <div class="field">
+                  <label for="schoolInput">School name <span class="req" aria-hidden="true">*</span></label>
+                  <div class="combo">
+                    <input class="input" id="schoolInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="schoolList" autocomplete="off" placeholder="Start typing the school name…">
+                    <ul class="combo-list" id="schoolList" role="listbox" hidden></ul>
+                  </div>
+                  <span class="hint">Search the school list. If the school isn't there, choose "Add as a new school".</span>
+                  <span class="error" id="schoolInput-err"></span>
+                </div>
+              </div>
+              <div id="schoolChosen" hidden></div>
+              <div class="grid" id="schoolLoc" hidden style="margin-top:14px">
+                <div class="field">
+                  <label for="schoolCity">City / District <span class="req" aria-hidden="true">*</span></label>
+                  <input class="input" id="schoolCity" maxlength="80" placeholder="e.g. Hyderabad">
+                  <span class="error" id="schoolCity-err"></span>
+                </div>
+                <div class="field">
+                  <label for="schoolState">State / UT <span class="req" aria-hidden="true">*</span></label>
+                  <select class="input" id="schoolState"></select>
+                  <span class="error" id="schoolState-err"></span>
+                </div>
+                <div class="field">
+                  <label for="schoolUdise">UDISE code <span class="hint">(optional)</span></label>
+                  <input class="input" id="schoolUdise" inputmode="numeric" maxlength="11" placeholder="11-digit code">
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="step-title"><i>2</i>Board and medium</div>
+              <div class="grid">
+                <div class="field">
+                  <label for="board">Board <span class="req" aria-hidden="true">*</span></label>
+                  <select class="input" id="board"></select>
+                  <span class="error" id="board-err"></span>
+                </div>
+              </div>
+              <div class="field" style="margin-top:16px">
+                <span class="label" id="mediumLbl">Medium of teaching <span class="req" aria-hidden="true">*</span></span>
+                <div class="choice-row" role="radiogroup" aria-labelledby="mediumLbl">
+                  <label class="choice"><input type="radio" name="medium" value="English" checked><span><b>English</b><span>Questions open in English.</span></span></label>
+                  <label class="choice"><input type="radio" name="medium" value="Hindi"><span><b>Hindi · हिंदी</b><span>Questions open in Hindi.</span></span></label>
+                </div>
+                <span class="hint">Students can switch any question to the other language during the exam.</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="step-title"><i>3</i>Exam slot</div>
+              <div class="choice-row" role="radiogroup" aria-label="When does the exam start">
+                <label class="choice"><input type="radio" name="when" value="schedule" checked><span><b>Schedule</b><span>Pick the exam start time.</span></span></label>
+                <label class="choice"><input type="radio" name="when" value="now"><span><b>Start now</b><span>The code works for the next 30 minutes.</span></span></label>
+              </div>
+              <div class="grid" id="scheduleFields" style="margin-top:14px">
+                <div class="field">
+                  <label for="examDate">Exam date</label>
+                  <input class="input" id="examDate" type="date">
+                </div>
+                <div class="field">
+                  <label for="examTime">Start time (IST)</label>
+                  <input class="input" id="examTime" type="time" step="300">
+                </div>
+              </div>
+              <div class="window-preview" id="windowPreview" style="margin-top:14px"></div>
+              <span class="error" id="examTime-err"></span>
+            </div>
+
+            <div>
+              <div class="step-title"><i>4</i>Optional</div>
+              <div class="grid">
+                <div class="field"><label for="trainer">Trainer name</label><input class="input" id="trainer" maxlength="80"></div>
+                <div class="field"><label for="notes">Notes</label><input class="input" id="notes" maxlength="300" placeholder="e.g. Hall B, 2 sections"></div>
+              </div>
+            </div>
+
+            <div class="alert alert-error" id="createError" role="alert" hidden></div>
+            <div class="create-actions">
+              <a class="btn btn-outline" href="#/">Cancel</a>
+              <button class="btn btn-primary" type="submit" id="createBtn">Create workshop &amp; code</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Detail -->
+      <section id="view-detail" hidden>
+        <a class="back" href="#/">← All workshops</a>
+        <div id="detailBody"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>© NIAT – NxtWave of Innovation in Advanced Technologies · Admin</footer>
+
+  <!-- Present to class -->
+  <div class="present" id="present" hidden role="dialog" aria-modal="true" aria-labelledby="pSchool">
+    <div class="present-top">
+      <p class="eyebrow">NIAT AI Workshop · Assessment</p>
+      <button class="btn btn-outline btn-sm present-close" type="button" id="presentClose">Close (Esc)</button>
+    </div>
+    <div class="present-body">
+      <div>
+        <h2 id="pSchool"></h2>
+        <div class="p-step"><div class="lbl">1 · Open on your phone</div><div class="p-url" id="pUrl"></div></div>
+        <div class="p-step"><div class="lbl">2 · Enter the code</div><div class="p-code" id="pCode"></div></div>
+      </div>
+      <div class="p-side">
+        <div class="p-qr" id="pQr" aria-label="QR code that opens the exam with the code filled in"></div>
+        <div class="p-timer"><b id="pTimer">--:--</b><span id="pTimerLbl"></span></div>
+        <div class="p-counts"><span><b id="pStarted">0</b>started</span><span><b id="pSubmitted">0</b>submitted</span></div>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="confirmDlg" aria-labelledby="cTitle">
+    <form method="dialog" class="dlg">
+      <h2 id="cTitle"></h2>
+      <p id="cText"></p>
+      <div class="dlg-actions">
+        <button class="btn btn-outline" value="cancel">Cancel</button>
+        <button class="btn btn-primary" value="confirm" id="cOk"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reschedDlg" aria-labelledby="rTitle">
+    <form method="dialog" class="dlg" id="reschedForm">
+      <h2 id="rTitle">Change exam slot</h2>
+      <p>The same code will work for 30 minutes from the new start time.</p>
+      <div class="grid" style="margin-top:16px">
+        <div class="field"><label for="rDate">Date</label><input class="input" id="rDate" type="date" required></div>
+        <div class="field"><label for="rTime">Start time (IST)</label><input class="input" id="rTime" type="time" step="300" required></div>
+      </div>
+      <div class="window-preview" id="rPreview" style="margin-top:14px"></div>
+      <span class="error" id="rErr"></span>
+      <div class="dlg-actions">
+        <button class="btn btn-outline" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn btn-primary" value="confirm">Save new slot</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="config.js"></script>
+<script>
+/* ===================== Setup ===================== */
+const CFG = window.NIAT_CONFIG || {};
+const ENDPOINT = (CFG.ENDPOINT || '').trim();
+const EXAM_URL = (CFG.EXAM_URL || '').trim() || new URL('./', location.href).href;
+const KEY_STORE = 'niat-admin-key';
+const DEFAULT_BOARDS = ['CBSE', 'CISCE (ICSE / ISC)', 'State Board', 'IB', 'Cambridge (IGCSE / A Level)', 'NIOS', 'Other'];
+const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh',
+  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand',
+  'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha',
+  'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
+
+const $ = (id) => document.getElementById(id);
+let adminKey = store('get');
+let boards = DEFAULT_BOARDS;
+let examMinutes = 30;
+let clockOffset = 0;
+let workshops = [];
+let detail = null;          // { workshop, attempts }
+let lastFetch = 0;
+let filter = 'all';
+let pollTimer = null;
+
+function store(op, v) {
+  try {
+    if (op === 'get') return sessionStorage.getItem(KEY_STORE) || '';
+    if (op === 'set') sessionStorage.setItem(KEY_STORE, v);
+    if (op === 'del') sessionStorage.removeItem(KEY_STORE);
+  } catch (e) { /* storage off */ }
+  return '';
+}
+const now = () => Date.now() + clockOffset;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ===================== Time helpers (always IST) ===================== */
+const TZ = 'Asia/Kolkata';
+const fTime = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: TZ });
+const fDay = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: TZ });
+const fDayYear = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: TZ });
+const time = (ms) => fTime.format(new Date(ms));
+const day = (ms) => fDay.format(new Date(ms));
+const windowText = (s, e) => `${day(s)} · ${time(s)} – ${time(e)}`;
+function istParts(ms) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+}
+const fromIST = (date, tm) => (date && tm ? Date.parse(`${date}T${tm}:00+05:30`) : NaN);
+function dur(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  if (d) return `${d}d ${h}h`;
+  if (h) return `${h}h ${String(m).padStart(2, '0')}m`;
+  return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+}
+function ago(ms) {
+  const m = Math.round(ms / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  return h < 24 ? `${h} h ago` : fDayYear.format(new Date(now() - ms));
+}
+
+/* ===================== API ===================== */
+async function api(action, body = {}, tries = 0) {
+  const res = await fetch(ENDPOINT, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action, key: adminKey }, body)), redirect: 'follow'
+  });
+  const data = await res.json();
+  if (data.serverNow) clockOffset = data.serverNow - Date.now();
+  if (data.error === 'unauthorized') { signOut('Your session ended. Sign in again.'); throw new Error('unauthorized'); }
+  if (data.error === 'busy' && tries < 4) { await sleep(1200 + Math.random() * 1500); return api(action, body, tries + 1); }
+  return data;
+}
+const ERRORS = {
+  bad_school: 'Enter the school name (at least 3 letters).',
+  bad_school_location: 'Add the school city and state.',
+  bad_board: 'Choose a board.', bad_medium: 'Choose the medium.',
+  time_in_past: 'That start time has already passed. Pick a later time.',
+  bad_time: 'Pick a valid date and time.', not_found: 'This workshop no longer exists.',
+  server_error: 'The server had a problem. Try again in a moment.'
+};
+const errText = (e) => ERRORS[e] || 'Something went wrong. Check your connection and try again.';
+
+/* ===================== DOM helpers ===================== */
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    const v = attrs[k];
+    if (v === false || v == null) continue;
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  kids.flat().forEach((c) => { if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return n;
+}
+function busy(btn, on, label) {
+  if (on) { btn.dataset.label = btn.textContent; btn.disabled = true; btn.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${label || 'Working…'}`; }
+  else { btn.disabled = false; if (btn.dataset.label) btn.textContent = btn.dataset.label; }
+}
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3500); }
+function setErr(id, msg) {
+  const e = $(id + '-err'); if (e) e.textContent = msg || '';
+  const f = $(id); if (f) f.setAttribute('aria-invalid', msg ? 'true' : 'false');
+}
+function confirmBox(title, text, okLabel, danger) {
+  return new Promise((resolve) => {
+    const d = $('confirmDlg');
+    $('cTitle').textContent = title; $('cText').textContent = text;
+    $('cOk').textContent = okLabel; $('cOk').className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
+    d.returnValue = '';
+    d.addEventListener('close', () => resolve(d.returnValue === 'confirm'), { once: true });
+    d.showModal();
+  });
+}
+const phaseLabel = { live: 'Live', upcoming: 'Scheduled', ended: 'Ended', cancelled: 'Cancelled' };
+const phaseOf = (w) => (w.status === 'CANCELLED' ? 'cancelled' : now() < w.startsAt ? 'upcoming' : now() >= w.endsAt ? 'ended' : 'live');
+const examLink = (code) => `${EXAM_URL}${EXAM_URL.includes('?') ? '&' : '?'}code=${encodeURIComponent(code)}`;
+
+/* ===================== Routing ===================== */
+function showView(v) {
+  ['login', 'list', 'create', 'detail'].forEach((x) => { $('view-' + x).hidden = x !== v; });
+  $('logoutBtn').hidden = v === 'login';
+}
+function route() {
+  clearInterval(pollTimer);
+  if (!ENDPOINT) { $('noEndpoint').hidden = false; showView('login'); $('loginBtn').disabled = true; return; }
+  if (!adminKey) { showView('login'); $('adminKey').focus(); return; }
+  const h = location.hash;
+  if (h === '#/new') { openCreate(); return; }
+  const m = h.match(/^#\/w\/([\w-]+)$/);
+  if (m) { openDetail(m[1]); return; }
+  openList();
+}
+window.addEventListener('hashchange', route);
+
+/* ===================== Login ===================== */
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const k = $('adminKey').value.trim();
+  if (!k) { setErr('adminKey', 'Enter the admin password.'); return; }
+  const btn = $('loginBtn'); busy(btn, true, 'Signing in…'); setErr('adminKey', '');
+  adminKey = k;
+  try {
+    const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'adminLogin', key: k }) }).then((x) => x.json());
+    if (!r.ok) { adminKey = ''; setErr('adminKey', 'That password is not correct.'); return; }
+    boards = r.boards || boards; examMinutes = r.examMinutes || 30;
+    store('set', k); $('adminKey').value = '';
+    route();
+  } catch (err) {
+    adminKey = ''; setErr('adminKey', "Couldn't reach the server. Check the ENDPOINT in config.js and your connection.");
+  } finally { busy(btn, false); }
+});
+function signOut(msg) {
+  adminKey = ''; store('del'); clearInterval(pollTimer);
+  location.hash = '#/'; showView('login');
+  if (msg) setErr('adminKey', msg);
+}
+$('logoutBtn').addEventListener('click', () => signOut());
+
+/* ===================== List ===================== */
+async function openList() {
+  showView('list');
+  if (!workshops.length) $('listBody').replaceChildren(el('div', { class: 'card empty' }, el('p', null, 'Loading workshops…')));
+  await loadList();
+  pollTimer = setInterval(() => { if (document.visibilityState === 'visible') loadList(); }, 30000);
+}
+async function loadList() {
+  try {
+    const r = await api('listWorkshops');
+    if (!r.ok) throw new Error(r.error);
+    workshops = r.workshops; examMinutes = r.examMinutes || examMinutes; lastFetch = Date.now();
+    renderList();
+  } catch (err) {
+    if (err.message !== 'unauthorized') $('listUpdated').textContent = "Couldn't refresh. Retrying…";
+  }
+}
+function renderList() {
+  const q = $('listSearch').value.trim().toLowerCase();
+  const items = workshops.filter((w) => !q || [w.schoolName, w.city, w.state, w.code, w.board].join(' ').toLowerCase().includes(q));
+  $('listUpdated').textContent = lastFetch ? `Updated ${time(now())}` : '';
+  if (!workshops.length) {
+    $('listBody').replaceChildren(el('div', { class: 'card empty' },
+      el('h2', null, 'No workshops yet'), el('p', null, 'Create a workshop for a school to get its exam code.'),
+      el('a', { class: 'btn btn-primary', href: '#/new' }, '+ New workshop')));
+    return;
+  }
+  const groups = [['live', 'Live now'], ['upcoming', 'Scheduled'], ['ended', 'Ended'], ['cancelled', 'Cancelled']];
+  const out = [];
+  groups.forEach(([ph, title]) => {
+    let list = items.filter((w) => phaseOf(w) === ph);
+    if (ph === 'upcoming') list = list.sort((a, b) => a.startsAt - b.startsAt);
+    if (!list.length) return;
+    out.push(el('h2', { class: 'group-title' }, `${title} · ${list.length}`));
+    out.push(el('div', { class: 'ws-grid' }, list.map(card)));
+  });
+  if (!out.length) out.push(el('div', { class: 'card empty' }, el('p', null, 'No workshops match your search.')));
+  $('listBody').replaceChildren(...out);
+}
+function card(w) {
+  const ph = phaseOf(w);
+  return el('a', { class: 'card ws-card', href: '#/w/' + w.id },
+    el('div', { class: 'ws-top' }, el('span', { class: 'pill ' + ph }, phaseLabel[ph]), el('span', { class: 'ws-code' }, w.code)),
+    el('h3', null, w.schoolName),
+    el('p', { class: 'ws-meta' }, [w.city, w.state].filter(Boolean).join(', ') + ` · ${w.board} · ${w.medium}`),
+    el('p', { class: 'ws-when' }, windowText(w.startsAt, w.endsAt)),
+    el('div', { class: 'ws-counts' }, el('span', null, el('b', null, w.started), ' started'), el('span', null, el('b', null, w.submitted), ' submitted')));
+}
+$('listSearch').addEventListener('input', renderList);
+
+/* ===================== Create ===================== */
+let chosenSchool = null;   // { name, city, state, udise, isNew }
+let searchSeq = 0, searchT, activeIdx = -1, lastResults = [];
+
+function openCreate() {
+  showView('create');
+  $('createForm').reset();
+  chosenSchool = null;
+  $('schoolPick').hidden = false; $('schoolChosen').hidden = true; $('schoolLoc').hidden = true;
+  $('board').replaceChildren(el('option', { value: '' }, 'Select board'), ...boards.map((b) => el('option', { value: b }, b)));
+  $('schoolState').replaceChildren(el('option', { value: '' }, 'Select state / UT'), ...STATES.map((s) => el('option', { value: s }, s)));
+  const start = Math.ceil((now() + 15 * 60000) / (30 * 60000)) * 30 * 60000;
+  const p = istParts(start);
+  $('examDate').value = p.date; $('examDate').min = istParts(now()).date; $('examTime').value = p.time;
+  ['schoolInput', 'schoolCity', 'schoolState', 'board', 'examTime'].forEach((f) => setErr(f, ''));
+  $('createError').hidden = true;
+  updateWhen();
+  $('schoolInput').focus();
+}
+
+function closeList() { $('schoolList').hidden = true; $('schoolInput').setAttribute('aria-expanded', 'false'); activeIdx = -1; }
+function renderSchoolList(results, q, loading) {
+  const ul = $('schoolList');
+  const items = [];
+  if (loading) items.push(el('li', { class: 'note', role: 'presentation' }, 'Searching…'));
+  results.forEach((s, i) => items.push(el('li', { role: 'option', id: 'opt-' + i, 'aria-selected': 'false', 'data-i': i },
+    el('span', { class: 'nm' }, s.name),
+    el('span', { class: 'sub' }, [s.city, s.state].filter(Boolean).join(', ') + (s.udise ? ` · UDISE ${s.udise}` : '') + (s.board ? ` · ${s.board}` : '')))));
+  if (!loading && !results.length) items.push(el('li', { class: 'note', role: 'presentation' }, 'No match in the school list.'));
+  items.push(el('li', { role: 'option', class: 'add', id: 'opt-new', 'aria-selected': 'false', 'data-i': 'new' },
+    el('span', { class: 'nm' }, `+ Add “${q}” as a new school`), el('span', { class: 'sub' }, "You'll add its city and state next.")));
+  ul.replaceChildren(...items);
+  ul.hidden = false; $('schoolInput').setAttribute('aria-expanded', 'true');
+}
+$('schoolInput').addEventListener('input', () => {
+  const q = $('schoolInput').value.trim();
+  setErr('schoolInput', '');
+  clearTimeout(searchT);
+  if (q.length < 2) { closeList(); return; }
+  renderSchoolList(lastResults.filter((s) => s.name.toLowerCase().includes(q.toLowerCase())), q, true);
+  searchT = setTimeout(async () => {
+    const seq = ++searchSeq;
+    try {
+      const r = await api('searchSchools', { q });
+      if (seq !== searchSeq) return;
+      lastResults = r.schools || [];
+      renderSchoolList(lastResults, q, false);
+    } catch (e) { if (seq === searchSeq) renderSchoolList([], q, false); }
+  }, 250);
+});
+$('schoolInput').addEventListener('keydown', (e) => {
+  const opts = [...$('schoolList').querySelectorAll('[role="option"]')];
+  if ($('schoolList').hidden || !opts.length) { if (e.key === 'Enter') e.preventDefault(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    activeIdx = (activeIdx + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length;
+    opts.forEach((o, i) => o.setAttribute('aria-selected', String(i === activeIdx)));
+    $('schoolInput').setAttribute('aria-activedescendant', opts[activeIdx].id);
+    opts[activeIdx].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (activeIdx >= 0) pickOption(opts[activeIdx].dataset.i);
+  } else if (e.key === 'Escape') { closeList(); }
+});
+$('schoolList').addEventListener('mousedown', (e) => {
+  const li = e.target.closest('[role="option"]'); if (!li) return;
+  e.preventDefault(); pickOption(li.dataset.i);
+});
+$('schoolInput').addEventListener('blur', () => setTimeout(closeList, 150));
+
+function pickOption(i) {
+  const q = $('schoolInput').value.trim().replace(/\s+/g, ' ');
+  if (i === 'new') chosenSchool = { name: q, city: '', state: '', udise: '', isNew: true };
+  else { const s = lastResults[Number(i)]; chosenSchool = { name: s.name, city: s.city, state: s.state, udise: s.udise, isNew: false }; }
+  closeList();
+  renderChosen();
+}
+function renderChosen() {
+  const s = chosenSchool;
+  $('schoolPick').hidden = true; $('schoolChosen').hidden = false;
+  const needLoc = s.isNew || !s.city || !s.state;
+  $('schoolLoc').hidden = !needLoc;
+  if (needLoc) {
+    $('schoolCity').value = s.city || ''; $('schoolState').value = STATES.includes(s.state) ? s.state : ''; $('schoolUdise').value = s.udise || '';
+  }
+  $('schoolChosen').replaceChildren(el('div', { class: 'school-chip' },
+    el('div', null, el('b', null, s.name, s.isNew ? el('span', { class: 'tag-new' }, 'New') : null),
+      el('span', null, s.isNew ? 'Will be added to the school list.' : [s.city, s.state].filter(Boolean).join(', ') + (s.udise ? ` · UDISE ${s.udise}` : ''))),
+    el('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => {
+      chosenSchool = null; $('schoolPick').hidden = false; $('schoolChosen').hidden = true; $('schoolLoc').hidden = true; $('schoolInput').focus();
+    } }, 'Change')));
+  if (needLoc) $('schoolCity').focus(); else $('board').focus();
+}
+
+function updateWhen() {
+  const nowMode = document.querySelector('input[name="when"]:checked').value === 'now';
+  $('scheduleFields').hidden = nowMode;
+  const s = nowMode ? now() : fromIST($('examDate').value, $('examTime').value);
+  setErr('examTime', '');
+  $('windowPreview').textContent = isNaN(s) ? 'Pick a date and start time.'
+    : `Code works ${windowText(s, s + examMinutes * 60000)} IST (${examMinutes} minutes)`;
+}
+document.querySelectorAll('input[name="when"]').forEach((r) => r.addEventListener('change', updateWhen));
+['examDate', 'examTime'].forEach((id) => $(id).addEventListener('input', updateWhen));
+['schoolCity', 'schoolState', 'board'].forEach((id) => $(id).addEventListener('input', () => setErr(id, '')));
+
+$('createForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('createError').hidden = true;
+  let first = null;
+  const fail = (id, msg) => { setErr(id, msg); first = first || id; };
+  if (!chosenSchool) {
+    const typed = $('schoolInput').value.trim();
+    fail('schoolInput', typed.length >= 3 ? 'Pick the school from the list, or choose "Add as a new school".' : 'Enter the school name.');
+  }
+  const school = chosenSchool ? Object.assign({}, chosenSchool) : null;
+  if (school && !$('schoolLoc').hidden) {
+    school.city = $('schoolCity').value.trim(); school.state = $('schoolState').value; school.udise = $('schoolUdise').value.trim();
+    if (!school.city) fail('schoolCity', 'Enter the city or district.');
+    if (!school.state) fail('schoolState', 'Select the state.');
+  }
+  const board = $('board').value; if (!board) fail('board', 'Choose a board.');
+  const medium = document.querySelector('input[name="medium"]:checked').value;
+  const startNow = document.querySelector('input[name="when"]:checked').value === 'now';
+  const startsAt = startNow ? null : fromIST($('examDate').value, $('examTime').value);
+  if (!startNow && (isNaN(startsAt) || startsAt < now() - 5 * 60000)) fail('examTime', isNaN(startsAt) ? 'Pick a date and start time.' : 'That time has already passed.');
+  if (first) { const f = $(first); if (f && !f.closest('[hidden]')) f.focus(); return; }
+
+  const btn = $('createBtn'); busy(btn, true, 'Creating…');
+  try {
+    const r = await api('createWorkshop', { school, board, medium, startNow, startsAt, trainer: $('trainer').value.trim(), notes: $('notes').value.trim() });
+    if (!r.ok) { $('createError').textContent = errText(r.error); $('createError').hidden = false; return; }
+    workshops = [r.workshop, ...workshops.filter((w) => w.id !== r.workshop.id)];
+    toast(`Workshop created. Code ${r.workshop.code}`);
+    location.hash = '#/w/' + r.workshop.id;
+  } catch (err) {
+    if (err.message !== 'unauthorized') { $('createError').textContent = errText(); $('createError').hidden = false; }
+  } finally { busy(btn, false); }
+});
+
+/* ===================== Detail ===================== */
+async function openDetail(id) {
+  showView('detail');
+  const cached = workshops.find((w) => w.id === id);
+  if (!detail || detail.workshop.id !== id) {
+    detail = cached ? { workshop: cached, attempts: null } : null;
+    filter = 'all';
+  }
+  renderDetail();
+  await loadDetail(id);
+  pollTimer = setInterval(() => { if (document.visibilityState === 'visible') loadDetail(id); }, 15000);
+}
+async function loadDetail(id) {
+  try {
+    const r = await api('getWorkshop', { id });
+    if (!r.ok) {
+      $('detailBody').replaceChildren(el('div', { class: 'card empty' }, el('h2', null, 'Workshop not found'), el('a', { class: 'btn btn-outline', href: '#/' }, 'Back to all workshops')));
+      return;
+    }
+    detail = { workshop: r.workshop, attempts: r.attempts };
+    examMinutes = r.examMinutes || examMinutes;
+    lastFetch = Date.now();
+    const i = workshops.findIndex((w) => w.id === id);
+    if (i > -1) workshops[i] = r.workshop;
+    renderDetail();
+  } catch (err) { /* keep last view; poll retries */ }
+}
+
+function statusOf(a, w) {
+  if (a.status === 'SUBMITTED') return { key: 'submitted', label: 'Submitted', cls: 'live' };
+  if (now() < w.endsAt + 2 * 60000 && w.status !== 'CANCELLED') return { key: 'progress', label: 'In progress', cls: 'upcoming' };
+  return { key: 'missing', label: 'Did not submit', cls: 'warn' };
+}
+
+function renderDetail() {
+  const box = $('detailBody');
+  if (!detail) { box.replaceChildren(el('div', { class: 'card empty' }, el('p', null, 'Loading workshop…'))); return; }
+  const w = detail.workshop;
+  const ph = phaseOf(w);
+  const at = detail.attempts || [];
+  const st = at.map((a) => statusOf(a, w));
+  const submitted = at.filter((a) => a.status === 'SUBMITTED');
+  const avg = submitted.length ? (submitted.reduce((s, a) => s + (a.score || 0), 0) / submitted.length) : null;
+  const inProg = st.filter((s) => s.key === 'progress').length;
+  const missing = st.filter((s) => s.key === 'missing').length;
+
+  // Head
+  const meta = [[w.city, w.state].filter(Boolean).join(', '), w.board, `${w.medium} medium`, w.trainer ? `Trainer: ${w.trainer}` : ''].filter(Boolean).join(' · ');
+  const head = el('div', { class: 'card' },
+    el('div', { class: 'detail-head' },
+      el('div', null,
+        el('span', { class: 'pill ' + ph, id: 'dPhase' }, phaseLabel[ph]),
+        el('h1', null, w.schoolName),
+        el('p', { class: 'detail-meta' }, meta),
+        w.udise ? el('p', { class: 'detail-meta hint' }, `UDISE ${w.udise}`) : null,
+        w.notes ? el('p', { class: 'detail-meta hint' }, w.notes) : null),
+      el('div', { class: 'code-panel' + (ph === 'cancelled' || ph === 'ended' ? ' dim' : '') },
+        el('div', { class: 'lbl' }, 'Access code'),
+        el('div', { class: 'code', 'aria-label': 'Code ' + w.code.split('').join(' ') }, w.code),
+        el('div', { class: 'win' }, windowText(w.startsAt, w.endsAt)),
+        el('div', { class: 'cd', id: 'dCountdown' }))),
+    el('div', { class: 'actions' }, actionButtons(w, ph)));
+
+  // Stats
+  const stats = el('div', { class: 'stats' },
+    statCard(at.length, 'Started', true),
+    statCard(inProg, 'In progress'),
+    statCard(submitted.length, 'Submitted', true),
+    statCard(missing, 'Did not submit'),
+    statCard(avg === null ? '–' : `${avg.toFixed(1)}`, 'Average MCQ score / 16'));
+
+  // Results
+  const counts = { all: at.length, progress: inProg, submitted: submitted.length, missing };
+  const chips = el('div', { class: 'chips', role: 'group', 'aria-label': 'Filter students' },
+    [['all', 'All'], ['progress', 'In progress'], ['submitted', 'Submitted'], ['missing', 'Did not submit']].map(([k, l]) =>
+      el('button', { class: 'chip', type: 'button', 'aria-pressed': String(filter === k), onclick: () => { filter = k; renderDetail(); } }, `${l} (${counts[k]})`)));
+  const search = el('input', { class: 'input', type: 'search', id: 'stuSearch', placeholder: 'Search name or mobile', 'aria-label': 'Search students' });
+  const prevQ = ($('stuSearch') && $('stuSearch').value) || '';
+  const hadFocus = document.activeElement && document.activeElement.id === 'stuSearch';
+  search.value = prevQ;
+  search.addEventListener('input', () => renderRows(tbody, w));
+
+  const tbody = el('tbody');
+  const table = el('table', null,
+    el('thead', null, el('tr', null, ['Student', 'Mobile', 'Grade', 'Status', 'Started', 'Submitted', 'Score', 'Language'].map((h) => el('th', { scope: 'col' }, h)))),
+    tbody);
+  const results = el('div', { class: 'card', style: 'overflow:hidden' },
+    el('div', { class: 'results-head' },
+      el('h2', null, 'Students'),
+      el('span', { class: 'updated' },
+        el('span', { id: 'dUpdated' }, lastFetch ? `Updated ${time(now())} · refreshes every 15 s` : ''),
+        el('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: (e) => { const b = e.currentTarget; busy(b, true, 'Refreshing'); loadDetail(w.id).finally(() => busy(b, false)); } }, 'Refresh'),
+        el('button', { class: 'btn btn-outline btn-sm', type: 'button', disabled: !at.length, onclick: () => exportCsv(w, at) }, 'Export CSV'))),
+    el('div', { class: 'results-tools' }, chips, search),
+    detail.attempts === null ? el('div', { class: 'empty' }, el('p', null, 'Loading students…'))
+      : !at.length ? el('div', { class: 'empty' }, el('h2', null, 'No students yet'), el('p', null, ph === 'upcoming' ? `Students can start at ${time(w.startsAt)}. Use "Show to class" to share the code.` : 'Students who start the exam will appear here.'))
+      : table);
+  box.replaceChildren(head, stats, results);
+  if (at.length) renderRows(tbody, w);
+  if (hadFocus) { search.focus(); search.setSelectionRange(prevQ.length, prevQ.length); }
+  tickDetail();
+}
+function statCard(v, label, hl) { return el('div', { class: 'card stat' + (hl ? ' hl' : '') }, el('b', null, v), el('span', null, label)); }
+
+function renderRows(tbody, w) {
+  const q = (($('stuSearch') && $('stuSearch').value) || '').trim().toLowerCase();
+  const rows = (detail.attempts || []).filter((a) => {
+    const s = statusOf(a, w);
+    if (filter !== 'all' && s.key !== filter) return false;
+    return !q || `${a.name} ${a.mobile} ${a.fatherName}`.toLowerCase().includes(q);
+  });
+  if (!rows.length) { tbody.replaceChildren(el('tr', null, el('td', { colspan: 8, style: 'text-align:center;color:var(--muted);padding:24px' }, 'No students match.'))); return; }
+  tbody.replaceChildren(...rows.map((a) => {
+    const s = statusOf(a, w);
+    return el('tr', null,
+      el('td', { 'data-k': 'name' }, el('b', null, a.name), el('span', { class: 'sub' }, `Father: ${a.fatherName} · ${a.fatherMobile}`)),
+      el('td', { 'data-k': 'mobile', class: 'num' }, a.mobile),
+      el('td', { 'data-k': 'grade' }, a.grade),
+      el('td', { 'data-k': 'status' }, el('span', { class: 'pill ' + s.cls }, s.label), a.minutesLate ? el('span', { class: 'late sub' }, `${a.minutesLate} min late`) : null),
+      el('td', { 'data-k': 'started', class: 'num' }, a.startedAt ? `Started ${time(a.startedAt)}` : '–'),
+      el('td', { 'data-k': 'submitted', class: 'num' }, a.submittedAt ? `Submitted ${time(a.submittedAt)}` : '–'),
+      el('td', { 'data-k': 'score', class: 'score-cell num' }, a.score === null || a.score === undefined ? '–' : el('b', null, `${a.score}/16`)),
+      el('td', { 'data-k': 'lang' }, a.lang || ''));
+  }));
+}
+
+function actionButtons(w, ph) {
+  const b = (label, cls, fn) => el('button', { class: 'btn btn-sm ' + cls, type: 'button', onclick: fn }, label);
+  const list = [];
+  if (ph === 'upcoming' || ph === 'live') {
+    list.push(b('Show to class', 'btn-primary', () => openPresent()));
+    list.push(b('Copy exam link', 'btn-outline', () => copyLink(w)));
+  }
+  list.push(el('span', { class: 'sep' }));
+  if (ph === 'upcoming') {
+    list.push(b('Start now', 'btn-outline', () => op(w, 'startNow', 'Start the exam now?', `The code ${w.code} will work from now until ${time(now() + examMinutes * 60000)}.`, 'Start now')));
+    list.push(b('Change slot', 'btn-outline', () => openResched(w)));
+  }
+  if (ph === 'live') {
+    list.push(b('End now', 'btn-outline', () => op(w, 'endNow', 'End the exam now?', "New students won't be able to start. Students already writing can still submit their answers.", 'End now', true)));
+  }
+  if (ph === 'ended') {
+    list.push(b(`Reopen for ${examMinutes} min`, 'btn-outline', () => op(w, 'startNow', 'Reopen the exam?', `The code ${w.code} will work again from now until ${time(now() + examMinutes * 60000)}. Students who already submitted can't take it again.`, 'Reopen')));
+    list.push(b('Change slot', 'btn-outline', () => openResched(w)));
+  }
+  if (ph !== 'cancelled') {
+    list.push(b('New code', 'btn-outline', () => op(w, 'newCode', 'Generate a new code?', `The current code ${w.code} stops working right away. Students already writing can still submit.`, 'Generate new code')));
+    list.push(b('Cancel workshop', 'btn-danger', () => op(w, 'cancel', 'Cancel this workshop?', 'The code stops working immediately. Results collected so far are kept.', 'Cancel workshop', true)));
+  } else {
+    list.push(b('Restore workshop', 'btn-outline', () => op(w, 'restore', 'Restore this workshop?', 'The code will work again during its exam slot.', 'Restore')));
+  }
+  return list;
+}
+
+async function op(w, opName, title, text, okLabel, danger) {
+  if (!(await confirmBox(title, text, okLabel, danger))) return;
+  try {
+    const r = await api('updateWorkshop', { id: w.id, op: opName });
+    if (!r.ok) { toast(errText(r.error)); return; }
+    detail = { workshop: r.workshop, attempts: r.attempts };
+    const i = workshops.findIndex((x) => x.id === w.id); if (i > -1) workshops[i] = r.workshop;
+    lastFetch = Date.now();
+    renderDetail();
+    toast({ startNow: 'Exam is live.', endNow: 'Exam ended.', newCode: `New code: ${r.workshop.code}`, cancel: 'Workshop cancelled.', restore: 'Workshop restored.' }[opName] || 'Saved.');
+  } catch (err) { if (err.message !== 'unauthorized') toast(errText()); }
+}
+
+function openResched(w) {
+  const d = $('reschedDlg');
+  const p = istParts(Math.max(w.startsAt, Math.ceil((now() + 15 * 60000) / (30 * 60000)) * 30 * 60000));
+  $('rDate').value = p.date; $('rDate').min = istParts(now()).date; $('rTime').value = p.time; $('rErr').textContent = '';
+  const upd = () => { const s = fromIST($('rDate').value, $('rTime').value); $('rPreview').textContent = isNaN(s) ? '' : `Code works ${windowText(s, s + examMinutes * 60000)} IST`; };
+  $('rDate').oninput = upd; $('rTime').oninput = upd; upd();
+  d.returnValue = '';
+  d.onclose = async () => {
+    if (d.returnValue !== 'confirm') return;
+    const s = fromIST($('rDate').value, $('rTime').value);
+    if (isNaN(s) || s < now() - 5 * 60000) { toast('That time has already passed. Pick a later time.'); return; }
+    try {
+      const r = await api('updateWorkshop', { id: w.id, op: 'reschedule', startsAt: s });
+      if (!r.ok) { toast(errText(r.error)); return; }
+      detail = { workshop: r.workshop, attempts: r.attempts }; renderDetail(); toast('Exam slot updated.');
+    } catch (err) { if (err.message !== 'unauthorized') toast(errText()); }
+  };
+  d.showModal();
+}
+
+async function copyLink(w) {
+  const link = examLink(w.code);
+  try { await navigator.clipboard.writeText(link); toast('Exam link copied.'); }
+  catch (e) { prompt('Copy this link:', link); }
+}
+
+function exportCsv(w, at) {
+  const cols = ["Student's Name", 'Mobile Number', "Father's Name", "Father's Mobile Number", 'Grade', 'Status', 'Started At', 'Submitted At', 'Minutes Late', 'Language', 'MCQ Score (/16)'];
+  const fmt = (ms) => (ms ? `${fDayYear.format(new Date(ms))} ${time(ms)}` : '');
+  const esc = (v) => { const s = String(v ?? ''); return /[",\n]/.test(s) || /^[=+\-@]/.test(s) ? `"${(/^[=+\-@]/.test(s) ? "'" : '') + s.replace(/"/g, '""')}"` : s; };
+  const lines = [cols.join(',')].concat(at.map((a) => [a.name, a.mobile, a.fatherName, a.fatherMobile, a.grade, statusOf(a, w).label,
+    fmt(a.startedAt), fmt(a.submittedAt), a.minutesLate || '', a.lang, a.score ?? ''].map(esc).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = el('a', { href: URL.createObjectURL(blob), download: `${w.schoolName.replace(/[^\w]+/g, '-').slice(0, 40)}-${w.code}-results.csv` });
+  document.body.append(a); a.click(); a.remove();
+}
+
+/* ===================== Present to class ===================== */
+function openPresent() {
+  const w = detail.workshop;
+  $('pSchool').textContent = w.schoolName;
+  $('pUrl').textContent = EXAM_URL.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  $('pCode').textContent = w.code;
+  const qr = $('pQr'); qr.replaceChildren();
+  if (window.QRCode) {
+    new QRCode(qr, { text: examLink(w.code), width: 300, height: 300, colorDark: '#450A0A', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.M });
+    qr.hidden = false;
+  } else qr.hidden = true;
+  $('present').hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('presentClose').focus();
+  tickDetail();
+}
+function closePresent() { $('present').hidden = true; document.body.style.overflow = ''; }
+$('presentClose').addEventListener('click', closePresent);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('present').hidden) closePresent(); });
+
+/* ===================== Clock ===================== */
+function tickDetail() {
+  if (!detail || $('view-detail').hidden) return;
+  const w = detail.workshop; const ph = phaseOf(w);
+  let txt;
+  if (ph === 'upcoming') txt = `Starts in ${dur(w.startsAt - now())}`;
+  else if (ph === 'live') txt = `Live · ${dur(w.endsAt - now())} left`;
+  else if (ph === 'ended') txt = `Ended ${ago(now() - w.endsAt)}`;
+  else txt = 'Code disabled';
+  const cd = $('dCountdown'); if (cd) cd.textContent = txt;
+  const pill = $('dPhase');
+  if (pill && pill.textContent !== phaseLabel[ph]) renderDetail();   // phase changed (e.g. went live)
+  if (!$('present').hidden) {
+    $('pTimer').textContent = ph === 'live' ? dur(w.endsAt - now()) : ph === 'upcoming' ? dur(w.startsAt - now()) : '00:00';
+    $('pTimerLbl').textContent = ph === 'live' ? 'left to start and finish' : ph === 'upcoming' ? 'until the exam opens' : 'Exam closed';
+    const at = detail.attempts || [];
+    $('pStarted').textContent = at.length;
+    $('pSubmitted').textContent = at.filter((a) => a.status === 'SUBMITTED').length;
+  }
+}
+setInterval(tickDetail, 1000);
+
+/* ===================== Boot ===================== */
+route();
+</script>
+</body>
+</html>

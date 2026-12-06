@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NIAT AI Workshop Assessment</title>
+<meta name="description" content="Assessment for the NIAT AI Workshop.">
+<meta name="theme-color" content="#991B1B">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/niat-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&display=swap">
+<link rel="stylesheet" href="assets/niat.css">
+<style>
+  .panel-body { padding: 24px; }
+  .form-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .form-sub { margin: 0 0 18px; font-size: 14px; color: var(--muted); }
+  .form-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; flex-wrap: wrap; }
+  .form-actions .hint { flex: 1 1 240px; }
+  .demo-banner { margin-bottom: 16px; }
+
+  /* Code screen */
+  .code-card { max-width: 520px; margin: 0 auto; }
+  .code-card .panel-body { display: flex; flex-direction: column; gap: 16px; }
+
+  /* School strip */
+  .school {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center;
+    padding: 16px 20px; background: var(--cream); border-bottom: 1px solid var(--line);
+  }
+  .school-name { font-family: var(--font-head); font-weight: 700; font-size: 20px; color: var(--ink); line-height: 1.25; }
+  .school-meta { font-size: 14px; color: var(--body); }
+  .school-time { grid-row: 1 / span 2; grid-column: 2; text-align: right; font-size: 13px; color: var(--muted); }
+  .school-time b { display: block; font-family: var(--font-head); font-size: 16px; color: var(--ink); }
+  .switch-code { font-size: 14px; }
+
+  /* Wait screen */
+  .wait { text-align: center; padding: 36px 24px; }
+  .wait h1 { font-size: clamp(24px, 4vw, 30px); font-weight: 700; letter-spacing: -0.02em; }
+  .wait p { margin: 10px auto 0; max-width: 46ch; }
+  .countdown { margin: 24px auto 0; display: inline-flex; flex-direction: column; align-items: center; padding: 16px 28px; border-radius: var(--r-md); background: var(--blush); border: 1px solid var(--line); }
+  .countdown b { font-family: var(--font-head); font-size: 40px; color: var(--maroon); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .countdown span { font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+
+  /* Quiz */
+  .quiz-head { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .quiz-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .student-chip { font-size: 14px; color: var(--body); }
+  .student-chip b { color: var(--ink); font-weight: 600; }
+  .meta-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .progress-label { font-size: 14px; font-weight: 600; color: var(--maroon); }
+  .timer {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: var(--r-pill);
+    background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums;
+  }
+  .timer.low { background: var(--danger); animation: pulse 1.2s ease-in-out infinite; }
+  .timer svg { flex: none; }
+  .progress { height: 8px; background: var(--sand); border-radius: var(--r-pill); overflow: hidden; }
+  .progress > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--maroon), #C2410C); border-radius: inherit; transition: width .3s ease; }
+
+  .quiz-layout { display: grid; grid-template-columns: 1fr 232px; gap: 16px; margin-top: 16px; align-items: start; }
+  .q-card { padding: 24px; }
+  .q-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .q-section { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--maroon); background: var(--blush); border-radius: var(--r-pill); padding: 4px 10px; }
+  .q-lang {
+    display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: var(--white); color: var(--maroon);
+    border-radius: var(--r-pill); padding: 5px 12px; min-height: 34px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .q-lang:hover { border-color: var(--maroon); background: var(--blush); }
+  .q-num { font-family: var(--font-head); font-weight: 700; color: var(--muted); font-size: 15px; margin-bottom: 6px; }
+  .q-text { font-family: var(--font-head); font-weight: 700; font-size: clamp(19px, 2.6vw, 22px); color: var(--ink); line-height: 1.4; letter-spacing: -0.01em; margin: 0 0 20px; padding: 0; }
+  :lang(hi) .q-text { letter-spacing: 0; line-height: 1.6; }
+  .q-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .options { display: grid; gap: 10px; }
+  .option {
+    position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 56px;
+    border-radius: var(--r-sm); border: 1.5px solid var(--line); background: var(--white); cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .option:hover { border-color: #D6C6C8; background: #FFFCFA; }
+  .option input { position: absolute; opacity: 0; pointer-events: none; }
+  .option .letter {
+    flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+    font-family: var(--font-head); font-weight: 700; font-size: 15px; background: var(--sand); color: var(--maroon);
+  }
+  .option .opt-text { color: var(--ink); font-size: 16px; }
+  .option:has(input:checked) { border-color: var(--maroon); background: var(--blush); box-shadow: 0 0 0 1px var(--maroon) inset; }
+  .option:has(input:checked) .letter { background: var(--maroon); color: #fff; }
+  .option:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .short-wrap textarea { min-height: 160px; }
+  .short-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .q-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .q-nav .btn { min-width: 128px; }
+
+  .palette { padding: 18px; position: sticky; top: 16px; }
+  .palette h2 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .palette .hint { margin: 0 0 12px; display: block; }
+  .pal-group { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; }
+  .pal-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .pal-btn { aspect-ratio: 1; min-height: 36px; border-radius: var(--r-sm); border: 1.5px solid var(--line); background: var(--white); color: var(--body); font-weight: 600; font-size: 14px; cursor: pointer; padding: 0; }
+  .pal-btn.answered { background: var(--sand); border-color: #E4CFC2; color: var(--maroon); }
+  .pal-btn.current { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+  .pal-legend { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 14px; font-size: 12px; color: var(--muted); }
+  .pal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .pal-legend i { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--line); display: inline-block; }
+  .pal-legend i.a { background: var(--sand); border-color: #E4CFC2; }
+  .pal-legend i.c { background: var(--maroon); border-color: var(--maroon); }
+  .palette .btn { width: 100%; margin-top: 16px; }
+
+  /* Review */
+  .review { padding: 24px; }
+  .review h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  .review-sub { margin: 6px 0 20px; }
+  .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .summary div { background: var(--cream); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 14px; }
+  .summary b { display: block; font-family: var(--font-head); font-size: 28px; color: var(--ink); line-height: 1.1; }
+  .summary span { font-size: 13px; color: var(--muted); }
+  .review-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+  .review-list li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .review-list li:first-child { border-top: 0; }
+  .rq { font-family: var(--font-head); font-weight: 700; color: var(--muted); width: 36px; flex: none; }
+  .rt { flex: 1; min-width: 0; color: var(--ink); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ra { flex: none; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: var(--r-pill); }
+  .ra.ok { background: var(--success-bg); color: var(--success); }
+  .ra.no { background: var(--danger-bg); color: var(--danger); }
+  .review-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  #submitError { margin-top: 16px; }
+
+  /* Done */
+  .done { padding: 40px 24px; text-align: center; }
+  .tick { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 18px; display: grid; place-items: center; background: var(--blush); border: 2px solid var(--maroon); }
+  .done h1 { font-size: clamp(26px, 4vw, 32px); font-weight: 700; letter-spacing: -0.02em; }
+  .done p { max-width: 48ch; margin: 10px auto 0; }
+  .next-step {
+    display: flex; align-items: flex-start; gap: 12px; text-align: left; max-width: 460px; margin: 24px auto 0;
+    padding: 16px 18px; border-radius: var(--r-md); background: var(--blush); border: 1px solid var(--line);
+  }
+  .next-step svg { flex: none; margin-top: 2px; }
+  .done .next-step p { margin: 0; color: var(--ink); font-weight: 500; }
+  .ref { margin-top: 20px; font-size: 14px; color: var(--muted); }
+  .ref code { font-family: var(--font-mono); font-weight: 700; color: var(--ink); letter-spacing: .08em; background: var(--sand); padding: 2px 8px; border-radius: 6px; }
+  #newStudentBtn { white-space: normal; max-width: 100%; font-size: 15px; }
+
+  @media (max-width: 760px) {
+    .quiz-layout { grid-template-columns: 1fr; }
+    .palette { position: static; }
+    .q-card { padding: 20px 16px 16px; }
+    .q-nav {
+      position: sticky; bottom: 0; margin: 20px -16px -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border-radius: 0 0 var(--r-md) var(--r-md);
+    }
+    .q-nav .btn { flex: 1; min-width: 0; }
+    .quiz-head { position: sticky; top: 0; z-index: 5; border-radius: 0 0 var(--r-md) var(--r-md); }
+  }
+  @media (max-width: 560px) {
+    .panel-body, .review { padding: 20px 16px; }
+    .form-actions .btn { width: 100%; }
+    .review-actions .btn { flex: 1; }
+    .summary b { font-size: 24px; }
+    .school { grid-template-columns: 1fr; padding: 14px 16px; }
+    .school-time { grid-row: auto; grid-column: 1; text-align: left; }
+    .school-time b { display: inline; }
+    .lang-switch button { padding: 5px 10px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar"><span data-i18n="topbarA">NIAT AI Workshop</span> · <strong data-i18n="topbarB">Assessment</strong></div>
+  <header class="site-header">
+    <div class="wrap">
+      <img class="logo" src="assets/niat-logo.png" alt="NIAT – NxtWave of Innovation in Advanced Technologies" width="163" height="40">
+      <div class="lang-switch" role="group" aria-label="Language / भाषा">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="alert alert-warn demo-banner" id="demoBanner" hidden>
+        <strong>Demo mode:</strong> no server is connected, so nothing is saved. Any code works (start it with "HI" to see a Hindi-medium workshop). Set the endpoint in config.js before going live.
+      </div>
+
+      <!-- ============ Screen: access code ============ -->
+      <section id="screen-code" aria-labelledby="codeTitle">
+        <div class="card code-card">
+          <div class="hero">
+            <p class="eyebrow">NIAT AI Workshop</p>
+            <h1 id="codeTitle" data-i18n="codeTitle">Enter your access code</h1>
+            <p data-i18n="codeSub">Your trainer will show the code on screen. It works only during your exam time.</p>
+          </div>
+          <form class="panel-body" id="codeForm" novalidate>
+            <div class="field">
+              <label for="accessCode" data-i18n="codeLabel">Access code</label>
+              <input class="input code-input" id="accessCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="––––––" required>
+              <span class="error" id="accessCode-err" role="alert"></span>
+            </div>
+            <button class="btn btn-primary" type="submit" id="codeBtn" data-i18n="continue">Continue</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ Screen: waiting for start ============ -->
+      <section id="screen-wait" hidden aria-labelledby="waitTitle">
+        <div class="card">
+          <div class="school" data-school></div>
+          <div class="wait">
+            <h1 id="waitTitle" data-i18n="waitTitle">Your exam hasn't started yet</h1>
+            <p id="waitSub"></p>
+            <div class="countdown" aria-live="polite"><span data-i18n="opensIn">Opens in</span><b id="waitCount">--:--</b></div>
+            <p><button class="btn btn-ghost switch-code" type="button" data-action="changeCode" data-i18n="changeCode">Use a different code</button></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Screen: student details ============ -->
+      <section id="screen-details" hidden aria-labelledby="detailsTitle">
+        <div class="card">
+          <div class="school" data-school></div>
+          <form class="panel-body" id="detailsForm" novalidate>
+            <h2 class="form-title" id="detailsTitle" data-i18n="detailsTitle">Your details</h2>
+            <p class="form-sub" data-i18n="allRequired">All fields are required.</p>
+            <div class="grid">
+              <div class="field">
+                <label for="studentName"><span data-i18n="studentName">Student's name</span> <span class="req" aria-hidden="true">*</span></label>
+                <input class="input" id="studentName" autocomplete="name" data-i18n-ph="phName" maxlength="80" required>
+                <span class="error" id="studentName-err"></span>
+              </div>
+              <div class="field">
+                <label for="mobile"><span data-i18n="mobile">Mobile number</span> <span class="req" aria-hidden="true">*</span></label>
+                <div class="phone"><span class="cc">+91</span><input class="input" id="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" data-i18n-ph="phMobile" maxlength="10" required></div>
+                <span class="error" id="mobile-err"></span>
+              </div>
+              <div class="field">
+                <label for="fatherName"><span data-i18n="fatherName">Father's name</span> <span class="req" aria-hidden="true">*</span></label>
+                <input class="input" id="fatherName" data-i18n-ph="phName" maxlength="80" required>
+                <span class="error" id="fatherName-err"></span>
+              </div>
+              <div class="field">
+                <label for="fatherMobile"><span data-i18n="fatherMobile">Father's mobile number</span> <span class="req" aria-hidden="true">*</span></label>
+                <div class="phone"><span class="cc">+91</span><input class="input" id="fatherMobile" type="tel" inputmode="numeric" data-i18n-ph="phMobile" maxlength="10" required></div>
+                <span class="error" id="fatherMobile-err"></span>
+              </div>
+              <div class="field">
+                <label for="grade"><span data-i18n="grade">Grade</span> <span class="req" aria-hidden="true">*</span></label>
+                <select class="input" id="grade" required></select>
+                <span class="error" id="grade-err"></span>
+              </div>
+            </div>
+            <div class="alert alert-error" id="startError" role="alert" hidden style="margin-top:16px"></div>
+            <div class="form-actions">
+              <span class="hint" id="closesNote"></span>
+              <button class="btn btn-primary" type="submit" id="startBtn" data-i18n="startExam">Start exam</button>
+            </div>
+            <p style="margin:12px 0 0"><button class="btn btn-ghost switch-code" type="button" data-action="changeCode" data-i18n="changeCode">Use a different code</button></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ Screen: questions ============ -->
+      <section id="screen-quiz" hidden aria-label="Questions">
+        <div class="card quiz-head">
+          <div class="quiz-meta">
+            <span class="student-chip"><span data-i18n="student">Student</span>: <b id="chipName"></b></span>
+            <span class="meta-right">
+              <span class="progress-label" id="progressLabel" aria-live="polite"></span>
+              <span class="timer" id="timer" role="timer" aria-live="off">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l2.5 2M9 2h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                <span class="sr-only" data-i18n="timeLeft">Time left</span>
+                <span id="timerVal">--:--</span>
+              </span>
+            </span>
+          </div>
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="progressBar"><span></span></div>
+        </div>
+        <div class="quiz-layout">
+          <div class="card q-card" id="qCard"></div>
+          <aside class="card palette" aria-labelledby="palTitle">
+            <h2 id="palTitle" data-i18n="allQuestions">All questions</h2>
+            <span class="hint" data-i18n="tapJump">Tap a number to jump to it.</span>
+            <div class="pal-group" data-i18n="palA">Section A · MCQ</div>
+            <div class="pal-grid" id="palA"></div>
+            <div class="pal-group" data-i18n="palB">Section B · Short answer</div>
+            <div class="pal-grid" id="palB"></div>
+            <div class="pal-legend">
+              <span><i class="a"></i><span data-i18n="legAnswered">Answered</span></span>
+              <span><i></i><span data-i18n="legNot">Not answered</span></span>
+              <span><i class="c"></i><span data-i18n="legCurrent">Current</span></span>
+            </div>
+            <button class="btn btn-outline" type="button" data-action="review" data-i18n="reviewSubmit">Review &amp; submit</button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ Screen: review ============ -->
+      <section id="screen-review" hidden aria-labelledby="reviewTitle">
+        <div class="card review">
+          <div class="quiz-meta" style="margin-bottom:8px">
+            <h1 id="reviewTitle" data-i18n="reviewTitle">Review your answers</h1>
+            <span class="timer" id="timer2"><span id="timerVal2">--:--</span></span>
+          </div>
+          <p class="review-sub" data-i18n="reviewSub">Check everything before you submit. You can't change answers after submitting.</p>
+          <div class="summary">
+            <div><b id="sumAnswered">0</b><span data-i18n="sumAnswered">Answered</span></div>
+            <div><b id="sumLeft">20</b><span data-i18n="sumLeft">Not answered</span></div>
+            <div><b>20</b><span data-i18n="sumTotal">Total</span></div>
+          </div>
+          <ul class="review-list" id="reviewList"></ul>
+          <div class="alert alert-error" id="submitError" role="alert" hidden></div>
+          <div class="review-actions">
+            <button class="btn btn-outline" type="button" id="backBtn" data-action="quiz" data-i18n="backToQ">Back to questions</button>
+            <button class="btn btn-primary" type="button" id="submitBtn" data-i18n="submit">Submit exam</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Screen: done ============ -->
+      <section id="screen-done" hidden aria-labelledby="doneTitle">
+        <div class="card done">
+          <div class="tick" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#991B1B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h1 id="doneTitle"></h1>
+          <p data-i18n="doneSub">Thank you for taking part in the NIAT AI Workshop. Your answers have been recorded.</p>
+          <div class="next-step">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" stroke="#991B1B" stroke-width="2" stroke-linejoin="round"/></svg>
+            <p data-i18n="callNote">Shortlisted students will get a call from the NIAT team to discuss their results and next steps.</p>
+          </div>
+          <p class="ref"><span data-i18n="refId">Reference ID</span>: <code id="refId"></code></p>
+          <p><button class="btn btn-ghost" type="button" id="newStudentBtn" data-i18n="newStudent">Sharing this device? Start for another student</button></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>© NIAT – NxtWave of Innovation in Advanced Technologies</footer>
+
+  <dialog id="confirmDlg" aria-labelledby="dlgTitle">
+    <form method="dialog" class="dlg">
+      <h2 id="dlgTitle" data-i18n="dlgTitle">Submit exam?</h2>
+      <p id="dlgText"></p>
+      <div class="dlg-actions">
+        <button class="btn btn-outline" value="cancel" data-i18n="keepWorking">Keep working</button>
+        <button class="btn btn-primary" value="confirm" data-i18n="yesSubmit">Yes, submit</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script>
+/* ===================== Questions (answer key lives on the server) ===================== */
+const QUESTIONS = [
+  { id: 1, type: 'mcq',
+    en: { text: 'What is the full form of GPT in ChatGPT?', options: ['General Purpose Technology', 'Generative Pre-trained Transformer', 'Graphical Processing Tool', 'Generated Prompt Text'] },
+    hi: { text: 'ChatGPT में GPT का पूरा नाम क्या है?' } },
+  { id: 2, type: 'mcq',
+    en: { text: 'According to the McKinsey data shown in the workshop, how much time can AI save, so that creativity rises?', options: ['5–10%', '10–15%', '20–40%', '70–80%'] },
+    hi: { text: 'वर्कशॉप में दिखाए गए McKinsey डेटा के अनुसार, AI कितना समय बचा सकता है, जिससे रचनात्मकता (creativity) बढ़ती है?' } },
+  { id: 3, type: 'mcq',
+    en: { text: 'What is a prompt?', options: ['The answer an AI tool generates.', 'The natural language text that describes the task an LLM should perform.', 'A password used to log in to ChatGPT.', 'A software update for an AI model.'] },
+    hi: { text: 'प्रॉम्प्ट (Prompt) क्या है?', options: ['AI टूल द्वारा बनाया गया उत्तर।', 'प्राकृतिक भाषा (natural language) का वह टेक्स्ट जो बताता है कि LLM को कौन-सा काम करना है।', 'ChatGPT में लॉग इन करने का पासवर्ड।', 'AI मॉडल का सॉफ़्टवेयर अपडेट।'] } },
+  { id: 4, type: 'mcq',
+    en: { text: 'In the RCAFT prompting framework, what does the letter "C" stand for?', options: ['Creativity', 'Command', 'Context', 'Content'] },
+    hi: { text: 'RCAFT प्रॉम्प्टिंग फ्रेमवर्क में अक्षर "C" का क्या अर्थ है?', options: ['Creativity (रचनात्मकता)', 'Command (आदेश)', 'Context (संदर्भ)', 'Content (सामग्री)'] } },
+  { id: 5, type: 'mcq',
+    en: { text: '"Structure your response with a simple explanation, one real-life example, and two practice questions." Which part of RCAFT is this?', options: ['Role', 'Action', 'Format', 'Tone'] },
+    hi: { text: '"अपने उत्तर को एक सरल व्याख्या, एक वास्तविक जीवन के उदाहरण और दो अभ्यास प्रश्नों के रूप में व्यवस्थित करें।" यह RCAFT का कौन-सा भाग है?', options: ['Role (भूमिका)', 'Action (कार्य)', 'Format (प्रारूप)', 'Tone (लहजा)'] } },
+  { id: 6, type: 'mcq',
+    en: { text: 'The bad prompt "Write an application to the school for leave absence." was missing several details. Which of these was NOT listed as missing?', options: ['Reason for leave', 'Leave dates', 'Who the application is addressed to', "Parent's signature"] },
+    hi: { text: 'खराब प्रॉम्प्ट "Write an application to the school for leave absence." में कई जानकारियाँ नहीं थीं। इनमें से कौन-सी जानकारी कमी के रूप में नहीं बताई गई थी?', options: ['छुट्टी का कारण', 'छुट्टी की तारीखें', 'आवेदन किसे संबोधित है', 'माता-पिता के हस्ताक्षर'] } },
+  { id: 7, type: 'mcq',
+    en: { text: "How does ChatGPT's Study Mode help you learn?", options: ['It gives the full answer immediately.', 'It asks you questions instead of just giving answers.', 'It searches Google for you.', 'It only summarises PDFs.'] },
+    hi: { text: 'ChatGPT का Study Mode सीखने में कैसे मदद करता है?', options: ['यह तुरंत पूरा उत्तर दे देता है।', 'यह सिर्फ़ उत्तर देने के बजाय आपसे प्रश्न पूछता है।', 'यह आपके लिए Google पर खोज करता है।', 'यह केवल PDF का सारांश बनाता है।'] } },
+  { id: 8, type: 'mcq',
+    en: { text: 'Which ChatGPT feature can send you a new JEE / EAMCET question every morning at 8:00 AM?', options: ['Study Mode', 'Scheduler', 'Mind Map', 'Audio Overview'] },
+    hi: { text: 'ChatGPT का कौन-सा फ़ीचर हर सुबह 8:00 बजे आपके फ़ोन पर एक नया JEE / EAMCET प्रश्न भेज सकता है?' } },
+  { id: 9, type: 'mcq',
+    en: { text: 'In NotebookLM, where do the answers come from?', options: ['Random websites', 'Social media posts', 'Your own uploaded study material', 'Only Wikipedia'] },
+    hi: { text: 'NotebookLM में उत्तर कहाँ से आते हैं?', options: ['किसी भी वेबसाइट से', 'सोशल मीडिया पोस्ट से', 'आपकी अपलोड की गई अपनी अध्ययन सामग्री से', 'केवल Wikipedia से'] } },
+  { id: 10, type: 'mcq',
+    en: { text: 'Which NotebookLM feature lets you "study while you travel"?', options: ['Audio Overview', 'Mind Map', 'Flash Cards', 'Video Overview'] },
+    hi: { text: 'NotebookLM का कौन-सा फ़ीचर आपको "यात्रा करते समय पढ़ाई" करने देता है?' } },
+  { id: 11, type: 'mcq',
+    en: { text: 'Which NotebookLM feature puts all the formulas of a whole chapter on one page for fast revision?', options: ['Audio Overview', 'Video Overview', 'Flash Cards', 'Mind Map'] },
+    hi: { text: 'NotebookLM का कौन-सा फ़ीचर पूरे अध्याय के सभी सूत्रों (formulas) को जल्दी दोहराने के लिए एक ही पेज पर रखता है?' } },
+  { id: 12, type: 'mcq',
+    en: { text: 'Which of these is an AI music generation tool shown in the workshop?', options: ['Lovable', 'Replit', 'Suno', 'NotebookLM'] },
+    hi: { text: 'वर्कशॉप में दिखाए गए टूल्स में से कौन-सा AI संगीत (music) बनाने वाला टूल है?' } },
+  { id: 13, type: 'mcq',
+    en: { text: 'Which of these is an AI application building tool shown in the workshop?', options: ['Lovable', 'Mubert', 'Beatbot', 'Suno'] },
+    hi: { text: 'वर्कशॉप में दिखाए गए टूल्स में से कौन-सा AI ऐप बनाने वाला टूल है?' } },
+  { id: 14, type: 'mcq',
+    en: { text: 'What is the correct order of steps an Agentic AI follows?', options: ['Plan → Goal → Check → Do', 'Do → Check → Goal → Plan', 'Goal → Do → Plan → Check', 'Goal → Plan → Do → Check'] },
+    hi: { text: 'Agentic AI किस सही क्रम में चरणों का पालन करता है? (Goal = लक्ष्य, Plan = योजना, Do = करना, Check = जाँचना)' } },
+  { id: 15, type: 'mcq',
+    en: { text: 'In the levels of automation, which level comes right after Generative AI?', options: ['Rule Based', 'Agentic AI', 'AGI', 'ASI'] },
+    hi: { text: 'ऑटोमेशन के स्तरों (Levels of Automation) में Generative AI के ठीक बाद कौन-सा स्तर आता है?' } },
+  { id: 16, type: 'mcq',
+    en: { text: 'According to the AI timeline shown in the workshop, which arrived in 2012?', options: ['Classical Machine Learning', 'Deep Learning', 'Generative AI', 'Physical AI'] },
+    hi: { text: 'वर्कशॉप में दिखाई गई AI टाइमलाइन के अनुसार, 2012 में क्या आया?' } },
+  { id: 17, type: 'short', rows: 8,
+    en: { text: 'Rewrite the bad prompt "Explain about Lenz\'s Law." as a good prompt using the RCAFT framework. Label each part (R, C, A, F, T).' },
+    hi: { text: 'खराब प्रॉम्प्ट "Explain about Lenz\'s Law." को RCAFT फ्रेमवर्क का उपयोग करके एक अच्छे प्रॉम्प्ट में दोबारा लिखें। हर भाग (R, C, A, F, T) को लेबल करें।' },
+    placeholder: 'R: …\nC: …\nA: …\nF: …\nT: …' },
+  { id: 18, type: 'short', en: { text: 'What is the difference between AGI and ASI?' }, hi: { text: 'AGI और ASI में क्या अंतर है?' } },
+  { id: 19, type: 'short', en: { text: 'What did the /Explode GPT command do in the workshop activity?' }, hi: { text: 'वर्कशॉप की गतिविधि में /Explode GPT कमांड ने क्या किया?' } },
+  { id: 20, type: 'short', en: { text: 'Write any two ways AI helps a student become a "Super Student".' }, hi: { text: 'AI किसी छात्र को "Super Student" बनने में किन तरीकों से मदद करता है? कोई दो तरीके लिखें।' } }
+];
+const LETTERS = ['A', 'B', 'C', 'D'];
+const TOTAL = QUESTIONS.length;
+const SHORT_MAX = 800;
+const GRADES = ['Class 11', 'Class 12', '12th Passed', 'Other'];
+
+/* ===================== Interface text ===================== */
+const STR = {
+  en: {
+    topbarA: 'NIAT AI Workshop', topbarB: 'Assessment',
+    codeTitle: 'Enter your access code', codeSub: 'Your trainer will show the code on screen. It works only during your exam time.',
+    codeLabel: 'Access code', continue: 'Continue', checking: 'Checking…',
+    errCodeEmpty: 'Enter the access code.', errInvalidCode: "This code isn't valid. Check it with your trainer.",
+    errEnded: 'This exam has ended. The code is no longer valid.', errNetwork: "Couldn't connect. Check your internet and try again.",
+    waitTitle: "Your exam hasn't started yet", waitSub: 'The exam opens at {time}. This page will unlock automatically.', opensIn: 'Opens in',
+    changeCode: 'Use a different code', examTime: 'Exam time', mediumEn: 'English medium', mediumHi: 'Hindi medium',
+    detailsTitle: 'Your details', allRequired: 'All fields are required.',
+    studentName: "Student's name", mobile: 'Mobile number', fatherName: "Father's name", fatherMobile: "Father's mobile number", grade: 'Grade',
+    selectGrade: 'Select grade', grades: ['Class 11', 'Class 12', '12th Passed', 'Other'],
+    phName: 'Full name', phMobile: '10-digit number',
+    startExam: 'Start exam', starting: 'Starting…', closesNote: 'The exam closes at {time}. Your answers are submitted automatically when time runs out.',
+    errName: 'Enter the full name (letters only).', errMobile: 'Enter a valid 10-digit mobile number.', errGrade: 'Select your grade.',
+    errAlready: 'This mobile number has already submitted this exam.', errGeneric: 'Something went wrong. Please try again.',
+    student: 'Student', answeredOf: '{n} of {total} answered', timeLeft: 'Time left',
+    sectionA: 'Section A · Multiple choice', sectionB: 'Section B · Short answer', qOf: 'Question {n} of {total}', optionN: 'Option {l}',
+    switchLang: 'हिंदी में पढ़ें', shortPh: 'Write your answer in 2 to 4 lines.', ownWords: 'You can answer in English or Hindi.',
+    prev: '← Previous', next: 'Next →', reviewSubmit: 'Review & submit',
+    allQuestions: 'All questions', tapJump: 'Tap a number to jump to it.', palA: 'Section A · MCQ', palB: 'Section B · Short answer',
+    legAnswered: 'Answered', legNot: 'Not answered', legCurrent: 'Current', qStatus: 'Question {n}, {s}',
+    reviewTitle: 'Review your answers', reviewSub: "Check everything before you submit. You can't change answers after submitting.",
+    sumAnswered: 'Answered', sumLeft: 'Not answered', sumTotal: 'Total', edit: 'Edit',
+    backToQ: 'Back to questions', submit: 'Submit exam', submitting: 'Submitting…',
+    dlgTitle: 'Submit exam?', dlgLeft: "You have {n} unanswered question(s). You can't change your answers after submitting.",
+    dlgAll: "You've answered all {total} questions. You can't change your answers after submitting.",
+    keepWorking: 'Keep working', yesSubmit: 'Yes, submit',
+    errSubmit: "Couldn't submit. Check your internet and try again. Your answers are still saved on this phone.",
+    timeUp: "Time's up! Submitting your answers…", fiveLeft: '5 minutes left',
+    doneTitle: 'Submitted. Well done, {name}!', doneSub: 'Thank you for taking part in the NIAT AI Workshop. Your answers have been recorded.',
+    callNote: 'Shortlisted students will get a call from the NIAT team to discuss their results and next steps.',
+    refId: 'Reference ID', newStudent: 'Sharing this device? Start for another student'
+  },
+  hi: {
+    topbarA: 'NIAT AI वर्कशॉप', topbarB: 'मूल्यांकन',
+    codeTitle: 'अपना एक्सेस कोड डालें', codeSub: 'आपके ट्रेनर स्क्रीन पर कोड दिखाएँगे। यह कोड केवल आपकी परीक्षा के समय में ही काम करेगा।',
+    codeLabel: 'एक्सेस कोड', continue: 'आगे बढ़ें', checking: 'जाँच हो रही है…',
+    errCodeEmpty: 'एक्सेस कोड डालें।', errInvalidCode: 'यह कोड मान्य नहीं है। अपने ट्रेनर से जाँच करें।',
+    errEnded: 'यह परीक्षा समाप्त हो चुकी है। अब यह कोड मान्य नहीं है।', errNetwork: 'कनेक्ट नहीं हो सका। अपना इंटरनेट जाँचें और फिर से कोशिश करें।',
+    waitTitle: 'आपकी परीक्षा अभी शुरू नहीं हुई है', waitSub: 'परीक्षा {time} बजे शुरू होगी। यह पेज अपने-आप खुल जाएगा।', opensIn: 'शुरू होने में',
+    changeCode: 'दूसरा कोड डालें', examTime: 'परीक्षा का समय', mediumEn: 'अंग्रेज़ी माध्यम', mediumHi: 'हिंदी माध्यम',
+    detailsTitle: 'आपकी जानकारी', allRequired: 'सभी जानकारी भरना ज़रूरी है।',
+    studentName: 'छात्र/छात्रा का नाम', mobile: 'मोबाइल नंबर', fatherName: 'पिता का नाम', fatherMobile: 'पिता का मोबाइल नंबर', grade: 'कक्षा',
+    selectGrade: 'कक्षा चुनें', grades: ['कक्षा 11', 'कक्षा 12', '12वीं पास', 'अन्य'],
+    phName: 'पूरा नाम', phMobile: '10 अंकों का नंबर',
+    startExam: 'परीक्षा शुरू करें', starting: 'शुरू हो रही है…', closesNote: 'परीक्षा {time} बजे बंद होगी। समय पूरा होने पर आपके उत्तर अपने-आप जमा हो जाएँगे।',
+    errName: 'पूरा नाम लिखें (केवल अक्षर)।', errMobile: 'सही 10 अंकों का मोबाइल नंबर डालें।', errGrade: 'अपनी कक्षा चुनें।',
+    errAlready: 'इस मोबाइल नंबर से यह परीक्षा पहले ही जमा हो चुकी है।', errGeneric: 'कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।',
+    student: 'छात्र', answeredOf: '{total} में से {n} उत्तर दिए', timeLeft: 'बचा समय',
+    sectionA: 'खंड A · बहुविकल्पीय', sectionB: 'खंड B · लघु उत्तर', qOf: 'प्रश्न {n} / {total}', optionN: 'विकल्प {l}',
+    switchLang: 'Read in English', shortPh: 'अपना उत्तर 2 से 4 पंक्तियों में लिखें।', ownWords: 'आप हिंदी या अंग्रेज़ी में उत्तर लिख सकते हैं।',
+    prev: '← पिछला', next: 'अगला →', reviewSubmit: 'जाँचें और जमा करें',
+    allQuestions: 'सभी प्रश्न', tapJump: 'किसी प्रश्न पर जाने के लिए नंबर दबाएँ।', palA: 'खंड A · बहुविकल्पीय', palB: 'खंड B · लघु उत्तर',
+    legAnswered: 'उत्तर दिया', legNot: 'उत्तर नहीं दिया', legCurrent: 'मौजूदा', qStatus: 'प्रश्न {n}, {s}',
+    reviewTitle: 'अपने उत्तर जाँचें', reviewSub: 'जमा करने से पहले सब कुछ जाँच लें। जमा करने के बाद उत्तर बदले नहीं जा सकते।',
+    sumAnswered: 'उत्तर दिए', sumLeft: 'उत्तर नहीं दिए', sumTotal: 'कुल', edit: 'बदलें',
+    backToQ: 'प्रश्नों पर वापस जाएँ', submit: 'परीक्षा जमा करें', submitting: 'जमा हो रही है…',
+    dlgTitle: 'परीक्षा जमा करें?', dlgLeft: 'आपके {n} प्रश्न बाकी हैं। जमा करने के बाद उत्तर बदले नहीं जा सकते।',
+    dlgAll: 'आपने सभी {total} प्रश्नों के उत्तर दे दिए हैं। जमा करने के बाद उत्तर बदले नहीं जा सकते।',
+    keepWorking: 'जारी रखें', yesSubmit: 'हाँ, जमा करें',
+    errSubmit: 'जमा नहीं हो सका। अपना इंटरनेट जाँचें और फिर से कोशिश करें। आपके उत्तर इस फ़ोन पर सुरक्षित हैं।',
+    timeUp: 'समय समाप्त! आपके उत्तर जमा किए जा रहे हैं…', fiveLeft: '5 मिनट बचे हैं',
+    doneTitle: 'जमा हो गया। शाबाश, {name}!', doneSub: 'NIAT AI वर्कशॉप में भाग लेने के लिए धन्यवाद। आपके उत्तर दर्ज कर लिए गए हैं।',
+    callNote: 'चयनित छात्रों को NIAT टीम का कॉल आएगा, जिसमें उनके परिणाम और आगे के कदमों पर चर्चा की जाएगी।',
+    refId: 'संदर्भ ID', newStudent: 'यह डिवाइस साझा कर रहे हैं? दूसरे छात्र के लिए शुरू करें'
+  }
+};
+
+/* ===================== State ===================== */
+const CFG = window.NIAT_CONFIG || {};
+const ENDPOINT = (CFG.ENDPOINT || '').trim();
+const DEMO = !ENDPOINT;
+const KEY = 'niat-ai-workshop-exam-v2';
+const $ = (id) => document.getElementById(id);
+let state = fresh();
+let submitting = false;
+
+function fresh() {
+  return { screen: 'code', lang: 'en', langChosen: false, code: '', workshop: null, clockOffset: 0,
+           details: {}, attemptId: null, endsAt: null, answers: {}, current: 0, result: null, warned5: false };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage off */ } }
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) state = Object.assign(fresh(), JSON.parse(raw)); } catch (e) { /* ignore */ }
+}
+function t(key, vars) {
+  let s = (STR[state.lang] && STR[state.lang][key]) ?? STR.en[key] ?? key;
+  if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+  return s;
+}
+const now = () => Date.now() + (state.clockOffset || 0);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function fmtTime(ms) {
+  return new Intl.DateTimeFormat(state.lang === 'hi' ? 'hi-IN' : 'en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(ms));
+}
+function fmtDur(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  return h ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+}
+
+/* ===================== Server calls ===================== */
+async function api(action, body, tries = 0) {
+  if (DEMO) return demoApi(action, body);
+  const res = await fetch(ENDPOINT, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action }, body)), redirect: 'follow'
+  });
+  const data = await res.json();
+  if (data && data.error === 'busy' && tries < 5) { await sleep(1000 + Math.random() * 2500); return api(action, body, tries + 1); }
+  return data;
+}
+async function demoApi(action, body) {
+  await sleep(400);
+  const n = Date.now();
+  if (action === 'lookupCode') {
+    const hindi = /^HI/i.test(body.code || '');
+    return { ok: true, phase: 'live', serverNow: n, workshop: {
+      schoolName: hindi ? 'राजकीय उच्चतर माध्यमिक विद्यालय (Demo)' : 'Demo Public School', city: 'Hyderabad', state: 'Telangana',
+      board: hindi ? 'State Board' : 'CBSE', medium: hindi ? 'Hindi' : 'English', startsAt: n - 60000, endsAt: n + 29 * 60000, examMinutes: 30 } };
+  }
+  if (action === 'start') return { ok: true, attemptId: uid(), endsAt: state.workshop.endsAt, serverNow: n };
+  if (action === 'submit') return { ok: true, ref: body.attemptId };
+  return { ok: false, error: 'unknown_action' };
+}
+function uid() { return (crypto.randomUUID && crypto.randomUUID()) || ('id-' + n36() + n36()); }
+function n36() { return Math.random().toString(36).slice(2, 10); }
+
+/* ===================== Rendering helpers ===================== */
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    const v = attrs[k];
+    if (v === false || v == null) continue;
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  kids.flat().forEach((c) => { if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(c)); });
+  return n;
+}
+
+function applyI18n() {
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach((n) => { n.placeholder = t(n.dataset.i18nPh); });
+  document.querySelectorAll('.lang-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
+  const g = $('grade'); const cur = g.value || state.details.grade || '';
+  g.replaceChildren(el('option', { value: '' }, t('selectGrade')), ...GRADES.map((v, i) => el('option', { value: v }, t('grades')[i])));
+  g.value = cur;
+}
+
+function setLang(lang) {
+  if (lang === state.lang) return;
+  state.lang = lang; state.langChosen = true; save();
+  applyI18n();
+  render(state.screen, true);
+}
+
+function renderSchool() {
+  const w = state.workshop; if (!w) return;
+  const meta = [w.city && w.state ? `${w.city}, ${w.state}` : (w.city || w.state), w.board, t(w.medium === 'Hindi' ? 'mediumHi' : 'mediumEn')].filter(Boolean).join(' · ');
+  document.querySelectorAll('[data-school]').forEach((box) => {
+    box.replaceChildren(
+      el('div', { class: 'school-name' }, w.schoolName),
+      el('div', { class: 'school-meta' }, meta),
+      el('div', { class: 'school-time' }, t('examTime') + ' ', el('b', null, `${fmtTime(w.startsAt)} – ${fmtTime(w.endsAt)}`)));
+  });
+}
+
+/* ===================== Screens ===================== */
+function show(screen) {
+  state.screen = screen; save();
+  ['code', 'wait', 'details', 'quiz', 'review', 'done'].forEach((s) => { $('screen-' + s).hidden = s !== screen; });
+  window.scrollTo(0, 0);
+  render(screen);
+}
+function render(screen, keepFocus) {
+  renderSchool();
+  if (screen === 'wait') $('waitSub').textContent = t('waitSub', { time: fmtTime(state.workshop.startsAt) });
+  if (screen === 'details') {
+    $('closesNote').textContent = t('closesNote', { time: fmtTime(state.workshop.endsAt) });
+    ['studentName', 'mobile', 'fatherName', 'fatherMobile', 'grade'].forEach((f) => { if (state.details[f] && !$(f).value) $(f).value = state.details[f]; });
+  }
+  if (screen === 'quiz') renderQuiz(keepFocus);
+  if (screen === 'review') renderReview();
+  if (screen === 'done') renderDone();
+  tick();
+}
+
+/* ---------- Code ---------- */
+function setErr(id, msg) {
+  const e = $(id + '-err'); if (!e) return;
+  e.textContent = msg || '';
+  $(id).setAttribute('aria-invalid', msg ? 'true' : 'false');
+  if (msg) $(id).setAttribute('aria-describedby', id + '-err'); else $(id).removeAttribute('aria-describedby');
+}
+function busy(btn, on, labelKey) {
+  btn.disabled = on;
+  if (on) btn.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${t(labelKey)}`;
+  else btn.textContent = t(btn.dataset.i18n);
+}
+
+$('codeForm').addEventListener('submit', (e) => { e.preventDefault(); lookup($('accessCode').value); });
+$('accessCode').addEventListener('input', (e) => {
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  setErr('accessCode', '');
+});
+
+async function lookup(raw, silent) {
+  const code = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!code) { setErr('accessCode', t('errCodeEmpty')); $('accessCode').focus(); return; }
+  const btn = $('codeBtn');
+  busy(btn, true, 'checking');
+  try {
+    const r = await api('lookupCode', { code });
+    if (!r.ok) { if (state.screen !== 'code') show('code'); setErr('accessCode', t('errInvalidCode')); return; }
+    if (r.phase === 'ended' || r.phase === 'cancelled') { if (state.screen !== 'code') show('code'); setErr('accessCode', t('errEnded')); return; }
+    if (state.code !== code) { state.details = {}; state.answers = {}; state.attemptId = null; state.current = 0; state.result = null; }
+    state.code = code;
+    state.workshop = r.workshop;
+    state.clockOffset = r.serverNow - Date.now();
+    if (!state.langChosen) { state.lang = r.workshop.medium === 'Hindi' ? 'hi' : 'en'; applyI18n(); }
+    show(r.phase === 'upcoming' ? 'wait' : 'details');
+  } catch (err) {
+    if (!silent) { if (state.screen !== 'code') show('code'); setErr('accessCode', t('errNetwork')); }
+  } finally {
+    busy(btn, false);
+  }
+}
+
+function changeCode() {
+  const lang = state.lang, chosen = state.langChosen;
+  state = fresh(); state.lang = lang; state.langChosen = chosen; save();
+  $('accessCode').value = ''; $('detailsForm').reset(); applyI18n();
+  show('code'); $('accessCode').focus();
+}
+
+/* ---------- Details + start ---------- */
+const FIELDS = ['studentName', 'mobile', 'fatherName', 'fatherMobile', 'grade'];
+['mobile', 'fatherMobile'].forEach((id) => $(id).addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); }));
+FIELDS.forEach((f) => $(f).addEventListener('input', () => { if ($(f).getAttribute('aria-invalid') === 'true') setErr(f, ''); }));
+
+function validate() {
+  const v = {};
+  FIELDS.forEach((f) => { v[f] = $(f).value.trim().replace(/\s+/g, ' '); });
+  const name = /^[A-Za-zऀ-ॿ][A-Za-zऀ-ॿ .'-]{1,79}$/;
+  const phone = /^[6-9]\d{9}$/;
+  const errs = {
+    studentName: name.test(v.studentName) ? '' : t('errName'),
+    mobile: phone.test(v.mobile) ? '' : t('errMobile'),
+    fatherName: name.test(v.fatherName) ? '' : t('errName'),
+    fatherMobile: phone.test(v.fatherMobile) ? '' : t('errMobile'),
+    grade: v.grade ? '' : t('errGrade')
+  };
+  FIELDS.forEach((f) => setErr(f, errs[f]));
+  const first = FIELDS.find((f) => errs[f]);
+  if (first) { $(first).focus(); return null; }
+  return v;
+}
+
+$('detailsForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const v = validate(); if (!v) return;
+  const btn = $('startBtn'); const errBox = $('startError');
+  errBox.hidden = true;
+  busy(btn, true, 'starting');
+  try {
+    const r = await api('start', { code: state.code, details: v, lang: state.lang, userAgent: navigator.userAgent.slice(0, 200) });
+    if (!r.ok) {
+      if (r.error === 'not_started') { state.workshop.startsAt = r.startsAt; state.clockOffset = r.serverNow - Date.now(); show('wait'); return; }
+      if (r.error === 'ended' || r.error === 'invalid_code') { show('code'); setErr('accessCode', t(r.error === 'ended' ? 'errEnded' : 'errInvalidCode')); return; }
+      if (r.error === 'already_submitted') { setErr('mobile', t('errAlready')); $('mobile').focus(); return; }
+      if (r.error === 'bad_name') { setErr('studentName', t('errName')); return; }
+      if (r.error === 'bad_phone') { setErr('mobile', t('errMobile')); return; }
+      errBox.textContent = t('errGeneric'); errBox.hidden = false; return;
+    }
+    if (state.attemptId && state.attemptId !== r.attemptId) { state.answers = {}; state.current = 0; }
+    state.details = v;
+    state.attemptId = r.attemptId;
+    state.endsAt = r.endsAt;
+    state.clockOffset = r.serverNow - Date.now();
+    state.warned5 = false;
+    show('quiz');
+  } catch (err) {
+    errBox.textContent = t('errNetwork'); errBox.hidden = false;
+  } finally {
+    busy(btn, false);
+  }
+});
+
+/* ---------- Quiz ---------- */
+const isAnswered = (q) => typeof state.answers[q.id] === 'string' && state.answers[q.id].trim().length > 0;
+const answeredCount = () => QUESTIONS.filter(isAnswered).length;
+const qText = (q) => (q[state.lang] && q[state.lang].text) || q.en.text;
+const qOptions = (q) => (q[state.lang] && q[state.lang].options) || q.en.options;
+
+function renderQuiz(keepFocus) {
+  $('chipName').textContent = state.details.studentName || '';
+  const q = QUESTIONS[state.current];
+  const card = $('qCard');
+  card.replaceChildren();
+  const other = state.lang === 'en' ? 'hi' : 'en';
+  card.append(el('div', { class: 'q-top' },
+    el('span', { class: 'q-section' }, t(q.type === 'mcq' ? 'sectionA' : 'sectionB')),
+    el('button', { class: 'q-lang', type: 'button', lang: other, id: 'qLangBtn', onclick: () => setLang(other) },
+      el('span', { 'aria-hidden': 'true' }, 'अ/A'), t('switchLang'))));
+  card.append(el('div', { class: 'q-num' }, t('qOf', { n: q.id, total: TOTAL })));
+
+  if (q.type === 'mcq') {
+    const fs = el('fieldset', { class: 'q-fieldset' }, el('legend', { class: 'q-text' }, qText(q)));
+    const opts = el('div', { class: 'options' });
+    qOptions(q).forEach((text, i) => {
+      const L = LETTERS[i];
+      const input = el('input', { type: 'radio', name: 'q' + q.id, value: L, id: `q${q.id}-${L}` });
+      if (state.answers[q.id] === L) input.checked = true;
+      input.addEventListener('change', () => { state.answers[q.id] = L; save(); updateProgress(); renderPalette(); });
+      opts.append(el('label', { class: 'option', for: input.id }, input,
+        el('span', { class: 'letter', 'aria-hidden': 'true' }, L),
+        el('span', { class: 'opt-text' }, el('span', { class: 'sr-only' }, t('optionN', { l: L }) + ': '), text)));
+    });
+    fs.append(opts); card.append(fs);
+  } else {
+    card.append(el('label', { class: 'q-text', for: 'ta-' + q.id, style: 'display:block' }, qText(q)));
+    const ta = el('textarea', { class: 'input', id: 'ta-' + q.id, rows: q.rows || 5, maxlength: SHORT_MAX,
+      placeholder: q.placeholder || t('shortPh'), 'aria-describedby': 'count-' + q.id });
+    ta.value = state.answers[q.id] || '';
+    const count = el('span', { id: 'count-' + q.id }, `${ta.value.length}/${SHORT_MAX}`);
+    ta.addEventListener('input', () => { state.answers[q.id] = ta.value; save(); count.textContent = `${ta.value.length}/${SHORT_MAX}`; updateProgress(); renderPalette(); });
+    card.append(el('div', { class: 'short-wrap' }, ta, el('div', { class: 'short-foot' }, el('span', null, t('ownWords')), count)));
+  }
+
+  const first = state.current === 0, last = state.current === TOTAL - 1;
+  card.append(el('div', { class: 'q-nav' },
+    el('button', { class: 'btn btn-outline', type: 'button', disabled: first, onclick: () => go(state.current - 1) }, t('prev')),
+    last ? el('button', { class: 'btn btn-primary', type: 'button', onclick: () => show('review') }, t('reviewSubmit'))
+         : el('button', { class: 'btn btn-primary', type: 'button', onclick: () => go(state.current + 1) }, t('next'))));
+  if (keepFocus) { const b = $('qLangBtn'); if (b) b.focus(); }
+  updateProgress(); renderPalette();
+}
+
+function go(i) {
+  if (i < 0 || i >= TOTAL) return;
+  state.current = i; save(); renderQuiz();
+  const top = $('qCard').getBoundingClientRect().top + window.scrollY - 90;
+  if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  const f = $('qCard').querySelector('input, textarea'); if (f) f.focus({ preventScroll: true });
+}
+function updateProgress() {
+  const n = answeredCount();
+  $('progressLabel').textContent = t('answeredOf', { n, total: TOTAL });
+  $('progressBar').setAttribute('aria-valuenow', n);
+  $('progressBar').firstElementChild.style.width = (n / TOTAL * 100) + '%';
+}
+function renderPalette() {
+  const mk = (q, i) => {
+    const cur = i === state.current, ans = isAnswered(q);
+    return el('button', { class: 'pal-btn' + (ans ? ' answered' : '') + (cur ? ' current' : ''), type: 'button',
+      'aria-label': t('qStatus', { n: q.id, s: cur ? t('legCurrent') : ans ? t('legAnswered') : t('legNot') }),
+      'aria-current': cur ? 'step' : false, onclick: () => go(i) }, String(q.id));
+  };
+  $('palA').replaceChildren(...QUESTIONS.map((q, i) => q.type === 'mcq' ? mk(q, i) : null).filter(Boolean));
+  $('palB').replaceChildren(...QUESTIONS.map((q, i) => q.type === 'short' ? mk(q, i) : null).filter(Boolean));
+}
+
+/* ---------- Review + submit ---------- */
+function timeIsUp() { return state.endsAt && now() >= state.endsAt; }
+
+function renderReview() {
+  const n = answeredCount();
+  $('sumAnswered').textContent = n; $('sumLeft').textContent = TOTAL - n;
+  const locked = timeIsUp();
+  $('backBtn').disabled = locked;
+  $('reviewList').replaceChildren(...QUESTIONS.map((q, i) => {
+    const ok = isAnswered(q);
+    const ans = ok && q.type === 'mcq' ? `${state.answers[q.id]}. ${qOptions(q)[LETTERS.indexOf(state.answers[q.id])]}` : '';
+    return el('li', null,
+      el('span', { class: 'rq' }, 'Q' + q.id),
+      el('span', { class: 'rt', title: qText(q) }, ans || qText(q)),
+      el('span', { class: 'ra ' + (ok ? 'ok' : 'no') }, ok ? t('legAnswered') : t('legNot')),
+      el('button', { class: 'btn btn-ghost btn-sm', type: 'button', disabled: locked, onclick: () => { state.current = i; show('quiz'); } }, t('edit')));
+  }));
+}
+
+$('submitBtn').addEventListener('click', () => {
+  const left = TOTAL - answeredCount();
+  $('dlgText').textContent = left > 0 ? t('dlgLeft', { n: left }) : t('dlgAll', { total: TOTAL });
+  const dlg = $('confirmDlg');
+  if (typeof dlg.showModal === 'function') { dlg.returnValue = ''; dlg.showModal(); }
+  else if (confirm($('dlgText').textContent)) submit();
+});
+$('confirmDlg').addEventListener('close', () => { if ($('confirmDlg').returnValue === 'confirm') submit(); });
+
+let retryTimer = null;
+async function submit(auto) {
+  if (submitting || state.screen === 'done') return;
+  submitting = true;
+  clearTimeout(retryTimer);
+  const btn = $('submitBtn');
+  busy(btn, true, 'submitting');
+  $('submitError').hidden = true;
+  const answers = {};
+  QUESTIONS.forEach((q) => { answers['Q' + q.id] = (state.answers[q.id] || '').trim(); });
+  try {
+    const r = await api('submit', { attemptId: state.attemptId, code: state.code, answers, lang: state.lang });
+    if (!r.ok) throw new Error(r.error || 'failed');
+    state.result = r;
+    submitting = false;
+    show('done');
+    return;
+  } catch (err) {
+    if (state.screen !== 'review') show('review');
+    $('submitError').textContent = t('errSubmit');
+    $('submitError').hidden = false;
+    if (auto || timeIsUp()) retryTimer = setTimeout(() => submit(true), 10000);
+  } finally {
+    submitting = false;
+    busy(btn, false);
+  }
+}
+
+/* ---------- Done ---------- */
+function renderDone() {
+  const r = state.result || {};
+  $('doneTitle').textContent = t('doneTitle', { name: (state.details.studentName || '').split(' ')[0] });
+  $('refId').textContent = String(r.ref || state.attemptId || '').replace(/-/g, '').slice(-8).toUpperCase();
+}
+$('newStudentBtn').addEventListener('click', () => {
+  // Next student starts in the workshop's medium, not the previous student's language choice.
+  const keep = { code: state.code, workshop: state.workshop, clockOffset: state.clockOffset,
+                 lang: state.workshop && state.workshop.medium === 'Hindi' ? 'hi' : 'en', langChosen: false };
+  state = Object.assign(fresh(), keep); save();
+  $('detailsForm').reset(); FIELDS.forEach((f) => setErr(f, '')); applyI18n();
+  lookup(state.code);
+});
+
+/* ---------- Timer ---------- */
+let toastTimer;
+function toast(msg) {
+  const n = $('toast'); n.textContent = msg; n.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { n.hidden = true; }, 4000);
+}
+function tick() {
+  const s = state.screen;
+  if (s === 'wait' && state.workshop) {
+    const ms = state.workshop.startsAt - now();
+    $('waitCount').textContent = fmtDur(ms);
+    if (ms <= 0) { show('details'); }
+  }
+  if (s === 'details' && state.workshop && now() > state.workshop.endsAt - 60000) {
+    show('code'); setErr('accessCode', t('errEnded'));
+  }
+  if ((s === 'quiz' || s === 'review') && state.endsAt) {
+    const ms = state.endsAt - now();
+    const txt = fmtDur(ms);
+    $('timerVal').textContent = txt; $('timerVal2').textContent = txt;
+    const low = ms <= 5 * 60000;
+    $('timer').classList.toggle('low', low); $('timer2').classList.toggle('low', low);
+    $('timer').setAttribute('aria-label', `${t('timeLeft')} ${txt}`);
+    if (low && ms > 0 && !state.warned5) { state.warned5 = true; save(); toast(t('fiveLeft')); }
+    if (ms <= 0 && !submitting && !retryTimer) {
+      const dlg = $('confirmDlg'); if (dlg.open) dlg.close('cancel');
+      toast(t('timeUp'));
+      submit(true);
+    }
+  }
+}
+setInterval(tick, 1000);
+
+/* ---------- Global wiring ---------- */
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-action]'); if (!a) return;
+  const act = a.dataset.action;
+  if (act === 'changeCode') changeCode();
+  if (act === 'review') show('review');
+  if (act === 'quiz') show('quiz');
+});
+document.querySelectorAll('.lang-switch button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+window.addEventListener('beforeunload', (e) => {
+  if ((state.screen === 'quiz' || state.screen === 'review') && !timeIsUp()) { e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ---------- Boot ---------- */
+load();
+$('demoBanner').hidden = !DEMO;
+applyI18n();
+const urlCode = new URLSearchParams(location.search).get('code');
+if (state.screen === 'done' && state.result) show('done');
+else if ((state.screen === 'quiz' || state.screen === 'review') && state.attemptId) show(state.screen);
+else if (urlCode && urlCode.toUpperCase() !== state.code) { $('accessCode').value = urlCode.toUpperCase(); show('code'); lookup(urlCode); }
+else if (state.code && (state.screen === 'wait' || state.screen === 'details')) { $('accessCode').value = state.code; show('code'); lookup(state.code, true); }
+else { if (urlCode) $('accessCode').value = urlCode.toUpperCase(); show('code'); }
+</script>
+</body>
+</html>
