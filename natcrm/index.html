@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NAT Lead Gen CRM · NIAT</title>
+  <meta name="description" content="NAT Lead Gen CRM for the NIAT admissions team.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#680211">
+  <link rel="icon" type="image/png" sizes="32x32" href="/ai-workshop/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/ai-workshop/assets/apple-touch-icon.png">
+  <!-- Opens the CRM sign-in straight away; the button below is the fallback. -->
+  <meta http-equiv="refresh" content="2; url=https://niat-crm.nxtcoach.workers.dev/login">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&display=swap">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: Satoshi, Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      color: #252525; background: #F3F3F5;
+      display: grid; place-items: center; padding: 24px;
+    }
+    .card {
+      width: 100%; max-width: 420px; background: #fff; border: 1px solid #E7E5E4; border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 12px 32px rgba(15,23,42,.08); overflow: hidden; text-align: center;
+    }
+    .band { height: 6px; background: linear-gradient(90deg, #680211, #991B1B, #FFB218); }
+    .body { padding: 36px 32px 28px; }
+    .logo { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 12px; background: #680211;
+      display: grid; place-items: center; }
+    .logo img { width: 34px; height: auto; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8A7681; margin: 0; }
+    h1 { font-size: 28px; line-height: 1.15; margin: 6px 0 8px; letter-spacing: -.01em; }
+    p.sub { margin: 0 0 24px; color: #475569; font-size: 15px; line-height: 1.5; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px;
+      border-radius: 10px; background: #991B1B; color: #fff; font-weight: 700; font-size: 15px; text-decoration: none; }
+    .btn:hover { background: #680211; }
+    .btn:focus-visible { outline: 3px solid #FFB218; outline-offset: 2px; }
+    .note { margin: 16px 0 0; font-size: 13px; color: #8A7681; }
+    .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+      animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+    footer { padding: 14px; border-top: 1px solid #E7E5E4; font-size: 12px; color: #8A7681; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="band" aria-hidden="true"></div>
+    <div class="body">
+      <div class="logo"><img src="/ai-workshop/assets/niat-shield.png" alt="NIAT"></div>
+      <p class="eyebrow">NIAT Admissions</p>
+      <h1>NAT Lead Gen CRM</h1>
+      <p class="sub">Leads, follow-ups and NAT qualification for the admissions team.</p>
+      <a class="btn" id="go" href="https://niat-crm.nxtcoach.workers.dev/login">
+        <span class="spinner" aria-hidden="true"></span>Open the CRM
+      </a>
+      <p class="note" role="status">Taking you to sign-in… Only team members added by an admin can get in.</p>
+    </div>
+    <footer>yourpen.in/natcrm</footer>
+  </main>
+  <script>
+    // Go to the CRM sign-in right away (the meta refresh above covers browsers without JavaScript).
+    setTimeout(function () { location.replace('https://niat-crm.nxtcoach.workers.dev/login'); }, 600);
+  </script>
+</body>
+</html>
