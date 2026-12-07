@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#680211">
   <link rel="icon" type="image/png" sizes="32x32" href="/ai-workshop/assets/favicon-32.png">
   <link rel="apple-touch-icon" href="/ai-workshop/assets/apple-touch-icon.png">
-  <!-- Opens the CRM sign-in straight away; the button below is the fallback. -->
-  <meta http-equiv="refresh" content="2; url=https://niat-crm.nxtcoach.workers.dev/login">
+  <!-- Only seen while a device still has the old DNS cached. The CRM itself is served at this
+       address by Cloudflare; this page just retries until the device picks that up. -->
   <link rel="preconnect" href="https://api.fontshare.com">
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&display=swap">
   <style>
@@ -53,16 +53,17 @@
       <p class="eyebrow">NIAT Admissions</p>
       <h1>NAT Lead Gen CRM</h1>
       <p class="sub">Leads, follow-ups and NAT qualification for the admissions team.</p>
-      <a class="btn" id="go" href="https://niat-crm.nxtcoach.workers.dev/login">
-        <span class="spinner" aria-hidden="true"></span>Open the CRM
+      <a class="btn" id="go" href="/natcrm/login">
+        <span class="spinner" aria-hidden="true"></span>Try again
       </a>
-      <p class="note" role="status">Taking you to sign-in… Only team members added by an admin can get in.</p>
+      <p class="note" role="status">The CRM is switching to this address. This page retries every 15 seconds. If it stays here, clear your DNS cache or try another network.</p>
     </div>
     <footer>yourpen.in/natcrm</footer>
   </main>
   <script>
-    // Go to the CRM sign-in right away (the meta refresh above covers browsers without JavaScript).
-    setTimeout(function () { location.replace('https://niat-crm.nxtcoach.workers.dev/login'); }, 600);
+    document.getElementById('go').href = '/natcrm/?r=' + Date.now();
+    // Retry with a fresh URL so no cached redirect or page is reused.
+    setTimeout(function () { location.replace('/natcrm/?r=' + Date.now()); }, 15000);
   </script>
 </body>
 </html>
