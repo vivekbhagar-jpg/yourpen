@@ -11,6 +11,6 @@
       </g>
     </mask>
   </defs>
-  <polygon points="22,7 74,7 90,43 48,95 6,43" fill="#e8b931" stroke="#e8b931" stroke-width="12"
+  <polygon points="22,7 74,7 90,43 48,95 6,43" fill="#0f3d2e" stroke="#0f3d2e" stroke-width="12"
            stroke-linejoin="round" mask="url(#yp-hero-cut)"/>
 </svg>
