@@ -9,5 +9,5 @@ window.NIAT_CONFIG = {
 
   // Public link students open (shown and turned into a QR code on the admin page).
   // Leave empty to use the folder this page is hosted in.
-  EXAM_URL: 'https://yourpen.in/ai-workshop/'
+  EXAM_URL: 'https://studentportal-niatworkshop.yourpen.in/'
 };
