@@ -183,7 +183,7 @@
   <main>
     <div class="wrap">
       <div class="alert alert-warn demo-banner" id="demoBanner" hidden>
-        <strong>Demo mode:</strong> no server is connected, so nothing is saved. Any code works (start it with "HI" to see a Hindi-medium workshop). Set the endpoint in config.js before going live.
+        <strong>Demo mode:</strong> no server is connected, so nothing is saved. Any code works. Start it with "HI" for a Hindi-medium workshop; put "T2" in it for NotebookLM + Career or "T3" for Career Counselling, and "CO" for a coaching institute. Set the endpoint in config.js before going live.
       </div>
 
       <!-- ============ Screen: access code ============ -->
@@ -308,7 +308,7 @@
           <div class="summary">
             <div><b id="sumAnswered">0</b><span data-i18n="sumAnswered">Answered</span></div>
             <div><b id="sumLeft">20</b><span data-i18n="sumLeft">Not answered</span></div>
-            <div><b>20</b><span data-i18n="sumTotal">Total</span></div>
+            <div><b id="sumTotal">20</b><span data-i18n="sumTotal">Total</span></div>
           </div>
           <ul class="review-list" id="reviewList"></ul>
           <div class="alert alert-error" id="submitError" role="alert" hidden></div>
@@ -352,8 +352,14 @@
 
 <script src="config.js"></script>
 <script>
-/* ===================== Questions (answer key lives on the server) ===================== */
-const QUESTIONS = [
+/* ===================== Questions (answer keys live on the server) =====================
+   Three assessment types. The admin picks one per workshop; the server returns it as
+   workshop.assessmentType. A workshop with no type gets 'full' (the original 20).
+     full               Type 1 · Full AI Tools (2–3 hr)        16 MCQ + 4 short
+     notebooklm_career  Type 2 · NotebookLM + Career            13 MCQ + 2 short
+     career             Type 3 · Career Counselling (1 hr)       9 MCQ + 1 short
+   Question numbers (Q1, Q2 …) restart at 1 in each type; the server scores by type. */
+const FULL_QUESTIONS = [
   { id: 1, type: 'mcq',
     en: { text: 'What is the full form of GPT in ChatGPT?', options: ['General Purpose Technology', 'Generative Pre-trained Transformer', 'Graphical Processing Tool', 'Generated Prompt Text'] },
     hi: { text: 'ChatGPT में GPT का पूरा नाम क्या है?' } },
@@ -410,8 +416,78 @@ const QUESTIONS = [
   { id: 19, type: 'short', en: { text: 'What did the /Explode GPT command do in the workshop activity?' }, hi: { text: 'वर्कशॉप की गतिविधि में /Explode GPT कमांड ने क्या किया?' } },
   { id: 20, type: 'short', en: { text: 'Write any two ways AI helps a student become a "Super Student".' }, hi: { text: 'AI किसी छात्र को "Super Student" बनने में किन तरीकों से मदद करता है? कोई दो तरीके लिखें।' } }
 ];
+
+/* ---------- NotebookLM questions (Type 2) ---------- */
+const NLM = {
+  source: FULL_QUESTIONS[8], audio: FULL_QUESTIONS[9], mindmap: FULL_QUESTIONS[10],
+  sources: { type: 'mcq',
+    en: { text: 'Which of these can you add to NotebookLM as a source?', options: ['PDFs, Google Docs, website links and YouTube videos', 'Only typed notes', 'Only PDF files', 'Only photos from your gallery'] },
+    hi: { text: 'NotebookLM में इनमें से क्या आप स्रोत (source) के रूप में जोड़ सकते हैं?', options: ['PDF, Google Docs, वेबसाइट लिंक और YouTube वीडियो', 'केवल टाइप किए गए नोट्स', 'केवल PDF फ़ाइलें', 'केवल गैलरी की फ़ोटो'] } },
+  citations: { type: 'mcq',
+    en: { text: 'Why is NotebookLM safer for studying than a general chatbot?', options: ['It is always connected to Google Search.', 'It shows citations that point to the exact part of your notes it used.', 'It never makes a mistake.', 'It is made by your school.'] },
+    hi: { text: 'पढ़ाई के लिए NotebookLM किसी सामान्य चैटबॉट से ज़्यादा भरोसेमंद क्यों है?', options: ['यह हमेशा Google Search से जुड़ा रहता है।', 'यह citations दिखाता है, जो बताते हैं कि उत्तर आपके नोट्स के किस हिस्से से लिया गया।', 'यह कभी गलती नहीं करता।', 'इसे आपके स्कूल ने बनाया है।'] } },
+  flashcards: { type: 'mcq',
+    en: { text: 'You want to test yourself before an exam, with a question on the front and the answer on the back. Which feature do you use?', options: ['Flash Cards', 'Audio Overview', 'Mind Map', 'Chat'] },
+    hi: { text: 'परीक्षा से पहले आप खुद को जाँचना चाहते हैं — आगे प्रश्न और पीछे उत्तर। आप कौन-सा फ़ीचर इस्तेमाल करेंगे?' } },
+  plan: { type: 'short', rows: 6,
+    en: { text: 'You have the Electrostatics chapter as a PDF and your test is in 3 days. Write how you would use NotebookLM to prepare. Name at least 3 features and what you would use each one for.' },
+    hi: { text: 'आपके पास Electrostatics अध्याय की PDF है और 3 दिन बाद टेस्ट है। लिखें कि आप तैयारी के लिए NotebookLM का उपयोग कैसे करेंगे। कम से कम 3 फ़ीचर के नाम लिखें और बताएँ कि हर एक का उपयोग किस लिए करेंगे।' } }
+};
+
+/* ---------- Career counselling questions (Types 2 and 3), from the career deck up to the NAT slides ---------- */
+const CAREER = {
+  herd: { type: 'mcq',
+    en: { text: 'In choosing a career, what does "herd mentality" mean?', options: ['Choosing a course only because friends or relatives chose it', 'Studying in a group', 'Asking a counsellor for advice', 'Picking a career after researching it'] },
+    hi: { text: 'करियर चुनने में "हर्ड मेंटैलिटी" (Herd Mentality) का क्या मतलब है?', options: ['सिर्फ़ इसलिए कोई कोर्स चुनना क्योंकि दोस्तों या रिश्तेदारों ने उसे चुना', 'ग्रुप में पढ़ाई करना', 'काउंसलर से सलाह लेना', 'रिसर्च करने के बाद करियर चुनना'] } },
+  timeline: { type: 'mcq',
+    en: { text: 'According to the AI timeline shown in the session, which arrived in 2020?', options: ['Classical Machine Learning', 'Deep Learning', 'Physical AI', 'Generative AI'] },
+    hi: { text: 'सत्र में दिखाई गई AI टाइमलाइन के अनुसार, 2020 में क्या आया?' } },
+  lagging: { type: 'mcq',
+    en: { text: 'Which of these was NOT given as a reason traditional colleges are lagging?', options: ['Outdated curriculum', 'Too much hands-on project work', 'No practical learning', 'No AI access'] },
+    hi: { text: 'पारंपरिक कॉलेजों के पीछे रह जाने का इनमें से कौन-सा कारण नहीं बताया गया था?', options: ['पुराना पाठ्यक्रम (Outdated curriculum)', 'बहुत ज़्यादा प्रैक्टिकल प्रोजेक्ट वर्क', 'प्रैक्टिकल लर्निंग की कमी', 'AI तक पहुँच नहीं'] } },
+  gap: { type: 'mcq',
+    en: { text: 'What is the industry–academia gap?', options: ['There is no gap today.', 'Colleges teach too much AI.', 'Students lack the latest skills and practical knowledge that companies need.', 'Companies still use older methods than colleges.'] },
+    hi: { text: 'इंडस्ट्री–एकेडेमिया गैप (Industry–Academia Gap) क्या है?', options: ['आज कोई गैप नहीं है।', 'कॉलेज बहुत ज़्यादा AI पढ़ाते हैं।', 'छात्रों में वे नई स्किल्स और प्रैक्टिकल ज्ञान नहीं होते जिनकी कंपनियों को ज़रूरत है।', 'कंपनियाँ अब भी कॉलेजों से पुराने तरीके इस्तेमाल करती हैं।'] } },
+  swimmer: { type: 'mcq',
+    en: { text: '"Watching videos and reading books won\'t make you a swimmer." What does this mean for your career?', options: ['Watch more videos so you learn faster.', 'Skills come from practising and building real things, not from theory alone.', 'Swimming is a good career option.', 'Theory is not needed at all.'] },
+    hi: { text: '"वीडियो देखने और किताबें पढ़ने से आप तैराक (swimmer) नहीं बन जाते।" आपके करियर के लिए इसका क्या मतलब है?', options: ['जल्दी सीखने के लिए और वीडियो देखें।', 'स्किल्स अभ्यास करने और असली चीज़ें बनाने से आती हैं, सिर्फ़ थ्योरी से नहीं।', 'तैराकी एक अच्छा करियर विकल्प है।', 'थ्योरी की बिल्कुल ज़रूरत नहीं है।'] } },
+  brave: { type: 'mcq',
+    en: { text: 'The BRAVE initiative encourages NIAT students to:', options: ['Prepare for government exams', 'Memorise more theory before placements', 'Focus only on sports', 'Find real business problems, build tech solutions and get paid for solving them'] },
+    hi: { text: 'BRAVE पहल NIAT छात्रों को किस बात के लिए प्रोत्साहित करती है?', options: ['सरकारी परीक्षाओं की तैयारी करना', 'प्लेसमेंट से पहले और थ्योरी रटना', 'सिर्फ़ खेलों पर ध्यान देना', 'असली बिज़नेस समस्याएँ ढूँढना, टेक समाधान बनाना और उन्हें हल करने के पैसे पाना'] } },
+  tokens: { type: 'mcq',
+    en: { text: 'What problem with free AI tools did the session point out?', options: ['Free tools have daily usage limits, so students stop experimenting midway.', 'AI tools are not allowed for students.', 'AI tools only work in English.', 'AI tools need a new phone.'] },
+    hi: { text: 'सत्र में मुफ़्त AI टूल्स की कौन-सी समस्या बताई गई थी?', options: ['मुफ़्त टूल्स की रोज़ की उपयोग सीमा (daily limit) होती है, इसलिए छात्र बीच में ही प्रयोग करना छोड़ देते हैं।', 'AI टूल्स छात्रों के लिए अनुमति नहीं हैं।', 'AI टूल्स सिर्फ़ अंग्रेज़ी में काम करते हैं।', 'AI टूल्स के लिए नया फ़ोन चाहिए।'] } },
+  natTests: { type: 'mcq',
+    en: { text: 'What does the NAT (NxtWave Assessment Test) check?', options: ['How much syllabus you have memorised', 'Only Physics and Chemistry', 'How you think, reason and learn something new quickly', 'Your board exam marks'] },
+    hi: { text: 'NAT (NxtWave Assessment Test) क्या जाँचता है?', options: ['आपने कितना सिलेबस रटा है', 'सिर्फ़ फ़िज़िक्स और केमिस्ट्री', 'आप कैसे सोचते हैं, तर्क करते हैं और कितनी जल्दी कुछ नया सीखते हैं', 'आपके बोर्ड परीक्षा के अंक'] } },
+  natWhen: { type: 'mcq',
+    en: { text: 'Can you take the NAT before your Class 12 board results come out?', options: ['No, only after results', 'Yes, you can write it while you are still in Class 12', 'Only if you score above 90%', 'Only after JEE'] },
+    hi: { text: 'क्या आप कक्षा 12 के बोर्ड रिज़ल्ट आने से पहले NAT दे सकते हैं?', options: ['नहीं, सिर्फ़ रिज़ल्ट के बाद', 'हाँ, आप कक्षा 12 में पढ़ते हुए ही इसे दे सकते हैं', 'सिर्फ़ तभी जब 90% से ज़्यादा अंक हों', 'सिर्फ़ JEE के बाद'] } },
+  myPlan: { type: 'short', rows: 6,
+    en: { text: 'Name one career you are interested in. Write two ways AI is changing that career, and one skill you will start building this month.' },
+    hi: { text: 'कोई एक करियर लिखें जिसमें आपकी रुचि है। AI उस करियर को किन दो तरीकों से बदल रहा है, और इस महीने से आप कौन-सी एक स्किल सीखना शुरू करेंगे?' } }
+};
+
+// Copies the questions in order and numbers them 1, 2, 3 … for this type.
+const numbered = (list) => list.map((q, i) => Object.assign({}, q, { id: i + 1 }));
+const ASSESSMENTS = {
+  full: FULL_QUESTIONS,
+  notebooklm_career: numbered([
+    NLM.source, NLM.sources, NLM.citations, NLM.audio, NLM.mindmap, NLM.flashcards,
+    CAREER.timeline, CAREER.lagging, CAREER.gap, CAREER.swimmer, CAREER.brave, CAREER.natTests, CAREER.natWhen,
+    NLM.plan, CAREER.myPlan]),
+  career: numbered([
+    CAREER.herd, CAREER.timeline, CAREER.lagging, CAREER.gap, CAREER.swimmer, CAREER.brave, CAREER.tokens, CAREER.natTests, CAREER.natWhen,
+    CAREER.myPlan])
+};
 const LETTERS = ['A', 'B', 'C', 'D'];
-const TOTAL = QUESTIONS.length;
+let QUESTIONS = ASSESSMENTS.full;
+let TOTAL = QUESTIONS.length;
+// Picks the question set for the workshop the student is in.
+function useAssessment(w) {
+  const type = w && ASSESSMENTS[w.assessmentType] ? w.assessmentType : 'full';
+  QUESTIONS = ASSESSMENTS[type]; TOTAL = QUESTIONS.length;
+}
 const SHORT_MAX = 800;
 const GRADES = ['Class 11', 'Class 12', '12th Passed', 'Other'];
 
@@ -439,7 +515,7 @@ const STR = {
     allQuestions: 'All questions', tapJump: 'Tap a number to jump to it.', palA: 'Section A · MCQ', palB: 'Section B · Short answer',
     legAnswered: 'Answered', legNot: 'Not answered', legCurrent: 'Current', qStatus: 'Question {n}, {s}',
     reviewTitle: 'Review your answers', reviewSub: "Check everything before you submit. You can't change answers after submitting.",
-    sumAnswered: 'Answered', sumLeft: 'Not answered', sumTotal: 'Total', edit: 'Edit',
+    sumAnswered: 'Answered', sumLeft: 'Not answered', sumTotal: 'Total', edit: 'Edit', coaching: 'Coaching institute',
     backToQ: 'Back to questions', submit: 'Submit exam', submitting: 'Submitting…',
     dlgTitle: 'Submit exam?', dlgLeft: "You have {n} unanswered question(s). You can't change your answers after submitting.",
     dlgAll: "You've answered all {total} questions. You can't change your answers after submitting.",
@@ -472,7 +548,7 @@ const STR = {
     allQuestions: 'सभी प्रश्न', tapJump: 'किसी प्रश्न पर जाने के लिए नंबर दबाएँ।', palA: 'खंड A · बहुविकल्पीय', palB: 'खंड B · लघु उत्तर',
     legAnswered: 'उत्तर दिया', legNot: 'उत्तर नहीं दिया', legCurrent: 'मौजूदा', qStatus: 'प्रश्न {n}, {s}',
     reviewTitle: 'अपने उत्तर जाँचें', reviewSub: 'जमा करने से पहले सब कुछ जाँच लें। जमा करने के बाद उत्तर बदले नहीं जा सकते।',
-    sumAnswered: 'उत्तर दिए', sumLeft: 'उत्तर नहीं दिए', sumTotal: 'कुल', edit: 'बदलें',
+    sumAnswered: 'उत्तर दिए', sumLeft: 'उत्तर नहीं दिए', sumTotal: 'कुल', edit: 'बदलें', coaching: 'कोचिंग संस्थान',
     backToQ: 'प्रश्नों पर वापस जाएँ', submit: 'परीक्षा जमा करें', submitting: 'जमा हो रही है…',
     dlgTitle: 'परीक्षा जमा करें?', dlgLeft: 'आपके {n} प्रश्न बाकी हैं। जमा करने के बाद उत्तर बदले नहीं जा सकते।',
     dlgAll: 'आपने सभी {total} प्रश्नों के उत्तर दे दिए हैं। जमा करने के बाद उत्तर बदले नहीं जा सकते।',
@@ -536,9 +612,11 @@ async function demoApi(action, body) {
   const n = Date.now();
   if (action === 'lookupCode') {
     const hindi = /^HI/i.test(body.code || '');
+    const assessmentType = /T3/i.test(body.code || '') ? 'career' : /T2/i.test(body.code || '') ? 'notebooklm_career' : 'full';
     return { ok: true, phase: 'live', serverNow: n, workshop: {
       schoolName: hindi ? 'राजकीय उच्चतर माध्यमिक विद्यालय (Demo)' : 'Demo Public School', city: 'Hyderabad', state: 'Telangana',
-      board: hindi ? 'State Board' : 'CBSE', medium: hindi ? 'Hindi' : 'English', startsAt: n - 60000, endsAt: n + 29 * 60000, examMinutes: 30 } };
+      board: hindi ? 'State Board' : 'CBSE', medium: hindi ? 'Hindi' : 'English', startsAt: n - 60000, endsAt: n + 29 * 60000, examMinutes: 30, assessmentType,
+      institutionType: /CO/i.test(body.code || '') ? 'coaching' : 'school' } };
   }
   if (action === 'start') return { ok: true, attemptId: uid(), endsAt: state.workshop.endsAt, serverNow: n };
   if (action === 'submit') return { ok: true, ref: body.attemptId };
@@ -580,7 +658,7 @@ function setLang(lang) {
 
 function renderSchool() {
   const w = state.workshop; if (!w) return;
-  const meta = [w.city && w.state ? `${w.city}, ${w.state}` : (w.city || w.state), w.board, t(w.medium === 'Hindi' ? 'mediumHi' : 'mediumEn')].filter(Boolean).join(' · ');
+  const meta = [w.city && w.state ? `${w.city}, ${w.state}` : (w.city || w.state), w.institutionType === 'coaching' ? t('coaching') : w.board, t(w.medium === 'Hindi' ? 'mediumHi' : 'mediumEn')].filter(Boolean).join(' · ');
   document.querySelectorAll('[data-school]').forEach((box) => {
     box.replaceChildren(
       el('div', { class: 'school-name' }, w.schoolName),
@@ -640,6 +718,7 @@ async function lookup(raw, silent) {
     if (state.code !== code) { state.details = {}; state.answers = {}; state.attemptId = null; state.current = 0; state.result = null; }
     state.code = code;
     state.workshop = r.workshop;
+    useAssessment(r.workshop);
     state.clockOffset = r.serverNow - Date.now();
     if (!state.langChosen) { state.lang = r.workshop.medium === 'Hindi' ? 'hi' : 'en'; applyI18n(); }
     show(r.phase === 'upcoming' ? 'wait' : 'details');
@@ -770,6 +849,7 @@ function go(i) {
 function updateProgress() {
   const n = answeredCount();
   $('progressLabel').textContent = t('answeredOf', { n, total: TOTAL });
+  $('progressBar').setAttribute('aria-valuemax', TOTAL);
   $('progressBar').setAttribute('aria-valuenow', n);
   $('progressBar').firstElementChild.style.width = (n / TOTAL * 100) + '%';
 }
@@ -789,7 +869,7 @@ function timeIsUp() { return state.endsAt && now() >= state.endsAt; }
 
 function renderReview() {
   const n = answeredCount();
-  $('sumAnswered').textContent = n; $('sumLeft').textContent = TOTAL - n;
+  $('sumAnswered').textContent = n; $('sumLeft').textContent = TOTAL - n; $('sumTotal').textContent = TOTAL;
   const locked = timeIsUp();
   $('backBtn').disabled = locked;
   $('reviewList').replaceChildren(...QUESTIONS.map((q, i) => {
@@ -903,6 +983,7 @@ window.addEventListener('beforeunload', (e) => {
 
 /* ---------- Boot ---------- */
 load();
+useAssessment(state.workshop);
 $('demoBanner').hidden = !DEMO;
 applyI18n();
 const urlCode = new URLSearchParams(location.search).get('code');

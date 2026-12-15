@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NIAT Workshop Admin</title>
-<meta name="description" content="Create AI Workshops for schools, generate exam codes and track results.">
+<meta name="description" content="Create AI Workshops for schools and coaching institutes, generate exam codes and track results.">
 <meta name="theme-color" content="#991B1B">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -72,6 +72,7 @@
   .school-chip span { font-size: 13px; }
   .tag-new { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--warn); background: var(--warn-bg); padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
   .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice-row.assess-row { grid-template-columns: repeat(3, 1fr); }
   .choice { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1.5px solid var(--line); border-radius: var(--r-sm); cursor: pointer; background: var(--white); }
   .choice input { margin-top: 3px; accent-color: var(--maroon); width: 18px; height: 18px; flex: none; }
   .choice b { display: block; color: var(--ink); }
@@ -150,7 +151,7 @@
     .present-body { grid-template-columns: 1fr; }
   }
   @media (max-width: 680px) {
-    .choice-row { grid-template-columns: 1fr; }
+    .choice-row, .choice-row.assess-row { grid-template-columns: 1fr; }
     .stats { grid-template-columns: repeat(2, 1fr); }
     .detail-head, .create-card form { padding: 18px 16px; }
     .actions { padding: 0 16px 18px; }
@@ -219,12 +220,12 @@
         <div class="page-head">
           <div>
             <h1>AI Workshops</h1>
-            <p>Each workshop has its own exam code. A code works for one school, for 30 minutes from its start time.</p>
+            <p>Each workshop has its own exam code. A code works for one school or coaching institute, for 30 minutes from its start time.</p>
           </div>
           <a class="btn btn-primary" href="#/new">+ New workshop</a>
         </div>
         <div class="toolbar">
-          <input class="input" id="listSearch" type="search" placeholder="Search school, city or code" aria-label="Search workshops">
+          <input class="input" id="listSearch" type="search" placeholder="Search school, institute, city or code" aria-label="Search workshops">
           <span class="updated" id="listUpdated"></span>
         </div>
         <div id="listBody"></div>
@@ -233,11 +234,23 @@
       <!-- Create -->
       <section id="view-create" hidden>
         <a class="back" href="#/">← All workshops</a>
-        <div class="page-head"><div><h1>New AI Workshop</h1><p>Set up the school and exam slot. The access code is generated automatically.</p></div></div>
+        <div class="page-head"><div><h1>New AI Workshop</h1><p>Set up the school or coaching institute, the assessment and the exam slot. The access code is generated automatically.</p></div></div>
         <div class="card create-card">
           <form id="createForm" novalidate>
             <div>
-              <div class="step-title"><i>1</i>School</div>
+              <div class="step-title"><i>1</i>School or coaching institute</div>
+              <div class="choice-row" role="radiogroup" aria-label="Where is the workshop" style="margin-bottom:14px">
+                <label class="choice"><input type="radio" name="venue" value="school" checked><span><b>School</b><span>Search the school list by name.</span></span></label>
+                <label class="choice"><input type="radio" name="venue" value="coaching"><span><b>Coaching institute</b><span>Type the institute's name, city and state.</span></span></label>
+              </div>
+              <div id="instPick" hidden>
+                <div class="field">
+                  <label for="instName">Coaching institute name <span class="req" aria-hidden="true">*</span></label>
+                  <input class="input" id="instName" maxlength="120" autocomplete="off" placeholder="Institute name and branch, e.g. Bright Future Classes, Mayur Vihar">
+                  <span class="hint">Add the branch or area if the institute has more than one centre.</span>
+                  <span class="error" id="instName-err"></span>
+                </div>
+              </div>
               <div id="schoolPick">
                 <div class="field">
                   <label for="schoolInput">School name <span class="req" aria-hidden="true">*</span></label>
@@ -261,16 +274,12 @@
                   <select class="input" id="schoolState"></select>
                   <span class="error" id="schoolState-err"></span>
                 </div>
-                <div class="field">
-                  <label for="schoolUdise">UDISE code <span class="hint">(optional)</span></label>
-                  <input class="input" id="schoolUdise" inputmode="numeric" maxlength="11" placeholder="11-digit code">
-                </div>
               </div>
             </div>
 
             <div>
-              <div class="step-title"><i>2</i>Board and medium</div>
-              <div class="grid">
+              <div class="step-title"><i>2</i><span id="step2Title">Board and medium</span></div>
+              <div class="grid" id="boardRow">
                 <div class="field">
                   <label for="board">Board <span class="req" aria-hidden="true">*</span></label>
                   <select class="input" id="board"></select>
@@ -288,7 +297,21 @@
             </div>
 
             <div>
-              <div class="step-title"><i>3</i>Exam slot</div>
+              <div class="step-title"><i>3</i>Assessment</div>
+              <div class="field">
+                <span class="label" id="assessLbl">Which workshop are they getting? <span class="req" aria-hidden="true">*</span></span>
+                <div class="choice-row assess-row" role="radiogroup" aria-labelledby="assessLbl" id="assessmentType">
+                  <label class="choice"><input type="radio" name="assessment" value="full"><span><b>Full AI Tools</b><span>2–3 hr workshop · 20 questions (16 MCQ + 4 short)</span></span></label>
+                  <label class="choice"><input type="radio" name="assessment" value="notebooklm_career"><span><b>NotebookLM + Career</b><span>NotebookLM and career counselling · 15 questions (13 MCQ + 2 short)</span></span></label>
+                  <label class="choice"><input type="radio" name="assessment" value="career"><span><b>Career Counselling</b><span>1 hr session · 10 questions (9 MCQ + 1 short)</span></span></label>
+                </div>
+                <span class="hint">Students using this workshop's code will see only this assessment.</span>
+                <span class="error" id="assessmentType-err"></span>
+              </div>
+            </div>
+
+            <div>
+              <div class="step-title"><i>4</i>Exam slot</div>
               <div class="choice-row" role="radiogroup" aria-label="When does the exam start">
                 <label class="choice"><input type="radio" name="when" value="schedule" checked><span><b>Schedule</b><span>Pick the exam start time.</span></span></label>
                 <label class="choice"><input type="radio" name="when" value="now"><span><b>Start now</b><span>The code works for the next 30 minutes.</span></span></label>
@@ -308,7 +331,7 @@
             </div>
 
             <div>
-              <div class="step-title"><i>4</i>Optional</div>
+              <div class="step-title"><i>5</i>Optional</div>
               <div class="grid">
                 <div class="field"><label for="trainer">Trainer name</label><input class="input" id="trainer" maxlength="80"></div>
                 <div class="field"><label for="notes">Notes</label><input class="input" id="notes" maxlength="300" placeholder="e.g. Hall B, 2 sections"></div>
@@ -462,8 +485,8 @@ async function api(action, body = {}, tries = 0) {
   return data;
 }
 const ERRORS = {
-  bad_school: 'Enter the school name (at least 3 letters).',
-  bad_school_location: 'Add the school city and state.',
+  bad_school: 'Enter the school or institute name (at least 3 letters).',
+  bad_school_location: 'Add the city and state.',
   bad_board: 'Choose a board.', bad_medium: 'Choose the medium.',
   time_in_past: 'That start time has already passed. Pick a later time.',
   bad_time: 'Pick a valid date and time.', not_found: 'This workshop no longer exists.',
@@ -504,6 +527,19 @@ function confirmBox(title, text, okLabel, danger) {
     d.showModal();
   });
 }
+// Assessment types. Keep in step with ASSESSMENTS in index.html and the server's answer keys.
+const ASSESSMENT_TYPES = {
+  full: { name: 'Full AI Tools', mcq: 16 },
+  notebooklm_career: { name: 'NotebookLM + Career', mcq: 13 },
+  career: { name: 'Career Counselling', mcq: 9 }
+};
+// Coaching institutes have no board; the server still gets one from its list.
+const COACHING_BOARD = 'Other';
+const isCoaching = (w) => !!w && w.institutionType === 'coaching';
+const venueLabel = (w) => (isCoaching(w) ? 'Coaching institute' : w.board);
+const typeOf = (w) => ASSESSMENT_TYPES[w && w.assessmentType] ? w.assessmentType : 'full';
+const typeName = (w) => ASSESSMENT_TYPES[typeOf(w)].name;
+const maxScore = (w) => ASSESSMENT_TYPES[typeOf(w)].mcq;
 const phaseLabel = { live: 'Live', upcoming: 'Scheduled', ended: 'Ended', cancelled: 'Cancelled' };
 const phaseOf = (w) => (w.status === 'CANCELLED' ? 'cancelled' : now() < w.startsAt ? 'upcoming' : now() >= w.endsAt ? 'ended' : 'live');
 const examLink = (code) => `${EXAM_URL}${EXAM_URL.includes('?') ? '&' : '?'}code=${encodeURIComponent(code)}`;
@@ -568,11 +604,11 @@ async function loadList() {
 }
 function renderList() {
   const q = $('listSearch').value.trim().toLowerCase();
-  const items = workshops.filter((w) => !q || [w.schoolName, w.city, w.state, w.code, w.board].join(' ').toLowerCase().includes(q));
+  const items = workshops.filter((w) => !q || [w.schoolName, w.city, w.state, w.code, venueLabel(w), typeName(w)].join(' ').toLowerCase().includes(q));
   $('listUpdated').textContent = lastFetch ? `Updated ${time(now())}` : '';
   if (!workshops.length) {
     $('listBody').replaceChildren(el('div', { class: 'card empty' },
-      el('h2', null, 'No workshops yet'), el('p', null, 'Create a workshop for a school to get its exam code.'),
+      el('h2', null, 'No workshops yet'), el('p', null, 'Create a workshop for a school or coaching institute to get its exam code.'),
       el('a', { class: 'btn btn-primary', href: '#/new' }, '+ New workshop')));
     return;
   }
@@ -593,7 +629,8 @@ function card(w) {
   return el('a', { class: 'card ws-card', href: '#/w/' + w.id },
     el('div', { class: 'ws-top' }, el('span', { class: 'pill ' + ph }, phaseLabel[ph]), el('span', { class: 'ws-code' }, w.code)),
     el('h3', null, w.schoolName),
-    el('p', { class: 'ws-meta' }, [w.city, w.state].filter(Boolean).join(', ') + ` · ${w.board} · ${w.medium}`),
+    el('p', { class: 'ws-meta' }, [w.city, w.state].filter(Boolean).join(', ') + ` · ${venueLabel(w)} · ${w.medium}`),
+    el('p', { class: 'ws-meta' }, el('b', null, typeName(w))),
     el('p', { class: 'ws-when' }, windowText(w.startsAt, w.endsAt)),
     el('div', { class: 'ws-counts' }, el('span', null, el('b', null, w.started), ' started'), el('span', null, el('b', null, w.submitted), ' submitted')));
 }
@@ -613,8 +650,9 @@ function openCreate() {
   const start = Math.ceil((now() + 15 * 60000) / (30 * 60000)) * 30 * 60000;
   const p = istParts(start);
   $('examDate').value = p.date; $('examDate').min = istParts(now()).date; $('examTime').value = p.time;
-  ['schoolInput', 'schoolCity', 'schoolState', 'board', 'examTime'].forEach((f) => setErr(f, ''));
+  ['schoolInput', 'instName', 'schoolCity', 'schoolState', 'board', 'examTime', 'assessmentType'].forEach((f) => setErr(f, ''));
   $('createError').hidden = true;
+  updateVenue();
   updateWhen();
   $('schoolInput').focus();
 }
@@ -626,7 +664,7 @@ function renderSchoolList(results, q, loading) {
   if (loading) items.push(el('li', { class: 'note', role: 'presentation' }, 'Searching…'));
   results.forEach((s, i) => items.push(el('li', { role: 'option', id: 'opt-' + i, 'aria-selected': 'false', 'data-i': i },
     el('span', { class: 'nm' }, s.name),
-    el('span', { class: 'sub' }, [s.city, s.state].filter(Boolean).join(', ') + (s.udise ? ` · UDISE ${s.udise}` : '') + (s.board ? ` · ${s.board}` : '')))));
+    el('span', { class: 'sub' }, [s.city, s.state].filter(Boolean).join(', ') + (s.board ? ` · ${s.board}` : '')))));
   if (!loading && !results.length) items.push(el('li', { class: 'note', role: 'presentation' }, 'No match in the school list.'));
   items.push(el('li', { role: 'option', class: 'add', id: 'opt-new', 'aria-selected': 'false', 'data-i': 'new' },
     el('span', { class: 'nm' }, `+ Add “${q}” as a new school`), el('span', { class: 'sub' }, "You'll add its city and state next.")));
@@ -682,16 +720,34 @@ function renderChosen() {
   const needLoc = s.isNew || !s.city || !s.state;
   $('schoolLoc').hidden = !needLoc;
   if (needLoc) {
-    $('schoolCity').value = s.city || ''; $('schoolState').value = STATES.includes(s.state) ? s.state : ''; $('schoolUdise').value = s.udise || '';
+    $('schoolCity').value = s.city || ''; $('schoolState').value = STATES.includes(s.state) ? s.state : '';
   }
   $('schoolChosen').replaceChildren(el('div', { class: 'school-chip' },
     el('div', null, el('b', null, s.name, s.isNew ? el('span', { class: 'tag-new' }, 'New') : null),
-      el('span', null, s.isNew ? 'Will be added to the school list.' : [s.city, s.state].filter(Boolean).join(', ') + (s.udise ? ` · UDISE ${s.udise}` : ''))),
+      el('span', null, s.isNew ? 'Will be added to the school list.' : [s.city, s.state].filter(Boolean).join(', '))),
     el('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => {
       chosenSchool = null; $('schoolPick').hidden = false; $('schoolChosen').hidden = true; $('schoolLoc').hidden = true; $('schoolInput').focus();
     } }, 'Change')));
   if (needLoc) $('schoolCity').focus(); else $('board').focus();
 }
+
+const venue = () => document.querySelector('input[name="venue"]:checked').value;
+// School: search the school list, then pick a board. Coaching institute: typed name, city and state only.
+function updateVenue() {
+  const coaching = venue() === 'coaching';
+  $('instPick').hidden = !coaching;
+  $('schoolPick').hidden = coaching || !!chosenSchool;
+  $('schoolChosen').hidden = coaching || !chosenSchool;
+  $('schoolLoc').hidden = coaching ? false : !(chosenSchool && (chosenSchool.isNew || !chosenSchool.city || !chosenSchool.state));
+  $('boardRow').hidden = coaching;
+  $('step2Title').textContent = coaching ? 'Medium' : 'Board and medium';
+  ['schoolInput', 'instName', 'schoolCity', 'schoolState', 'board'].forEach((f) => setErr(f, ''));
+}
+document.querySelectorAll('input[name="venue"]').forEach((r) => r.addEventListener('change', () => {
+  updateVenue();
+  (venue() === 'coaching' ? $('instName') : (chosenSchool ? $('board') : $('schoolInput'))).focus();
+}));
+$('instName').addEventListener('input', () => setErr('instName', ''));
 
 function updateWhen() {
   const nowMode = document.querySelector('input[name="when"]:checked').value === 'now';
@@ -704,32 +760,46 @@ function updateWhen() {
 document.querySelectorAll('input[name="when"]').forEach((r) => r.addEventListener('change', updateWhen));
 ['examDate', 'examTime'].forEach((id) => $(id).addEventListener('input', updateWhen));
 ['schoolCity', 'schoolState', 'board'].forEach((id) => $(id).addEventListener('input', () => setErr(id, '')));
+document.querySelectorAll('input[name="assessment"]').forEach((r) => r.addEventListener('change', () => setErr('assessmentType', '')));
 
 $('createForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('createError').hidden = true;
   let first = null;
   const fail = (id, msg) => { setErr(id, msg); first = first || id; };
-  if (!chosenSchool) {
-    const typed = $('schoolInput').value.trim();
-    fail('schoolInput', typed.length >= 3 ? 'Pick the school from the list, or choose "Add as a new school".' : 'Enter the school name.');
-  }
-  const school = chosenSchool ? Object.assign({}, chosenSchool) : null;
-  if (school && !$('schoolLoc').hidden) {
-    school.city = $('schoolCity').value.trim(); school.state = $('schoolState').value; school.udise = $('schoolUdise').value.trim();
+  const coaching = venue() === 'coaching';
+  let school = null;
+  if (coaching) {
+    const name = $('instName').value.trim().replace(/\s+/g, ' ');
+    if (name.length < 3) fail('instName', 'Enter the coaching institute name.');
+    school = { name, city: $('schoolCity').value.trim(), state: $('schoolState').value, udise: '', isNew: true };
     if (!school.city) fail('schoolCity', 'Enter the city or district.');
     if (!school.state) fail('schoolState', 'Select the state.');
+  } else {
+    if (!chosenSchool) {
+      const typed = $('schoolInput').value.trim();
+      fail('schoolInput', typed.length >= 3 ? 'Pick the school from the list, or choose "Add as a new school".' : 'Enter the school name.');
+    }
+    school = chosenSchool ? Object.assign({}, chosenSchool) : null;
+    if (school && !$('schoolLoc').hidden) {
+      school.city = $('schoolCity').value.trim(); school.state = $('schoolState').value;
+      if (!school.city) fail('schoolCity', 'Enter the city or district.');
+      if (!school.state) fail('schoolState', 'Select the state.');
+    }
   }
-  const board = $('board').value; if (!board) fail('board', 'Choose a board.');
+  const board = coaching ? COACHING_BOARD : $('board').value; if (!board) fail('board', 'Choose a board.');
   const medium = document.querySelector('input[name="medium"]:checked').value;
+  const pickedType = document.querySelector('input[name="assessment"]:checked');
+  const assessmentType = pickedType ? pickedType.value : '';
+  if (!assessmentType) fail('assessmentType', 'Choose the assessment for this workshop.');
   const startNow = document.querySelector('input[name="when"]:checked').value === 'now';
   const startsAt = startNow ? null : fromIST($('examDate').value, $('examTime').value);
   if (!startNow && (isNaN(startsAt) || startsAt < now() - 5 * 60000)) fail('examTime', isNaN(startsAt) ? 'Pick a date and start time.' : 'That time has already passed.');
-  if (first) { const f = $(first); if (f && !f.closest('[hidden]')) f.focus(); return; }
+  if (first) { const f = first === 'assessmentType' ? document.querySelector('input[name="assessment"]') : $(first); if (f && !f.closest('[hidden]')) f.focus(); return; }
 
   const btn = $('createBtn'); busy(btn, true, 'Creating…');
   try {
-    const r = await api('createWorkshop', { school, board, medium, startNow, startsAt, trainer: $('trainer').value.trim(), notes: $('notes').value.trim() });
+    const r = await api('createWorkshop', { school, institutionType: coaching ? 'coaching' : 'school', board, medium, assessmentType, startNow, startsAt, trainer: $('trainer').value.trim(), notes: $('notes').value.trim() });
     if (!r.ok) { $('createError').textContent = errText(r.error); $('createError').hidden = false; return; }
     workshops = [r.workshop, ...workshops.filter((w) => w.id !== r.workshop.id)];
     toast(`Workshop created. Code ${r.workshop.code}`);
@@ -786,14 +856,13 @@ function renderDetail() {
   const missing = st.filter((s) => s.key === 'missing').length;
 
   // Head
-  const meta = [[w.city, w.state].filter(Boolean).join(', '), w.board, `${w.medium} medium`, w.trainer ? `Trainer: ${w.trainer}` : ''].filter(Boolean).join(' · ');
+  const meta = [typeName(w), [w.city, w.state].filter(Boolean).join(', '), venueLabel(w), `${w.medium} medium`, w.trainer ? `Trainer: ${w.trainer}` : ''].filter(Boolean).join(' · ');
   const head = el('div', { class: 'card' },
     el('div', { class: 'detail-head' },
       el('div', null,
         el('span', { class: 'pill ' + ph, id: 'dPhase' }, phaseLabel[ph]),
         el('h1', null, w.schoolName),
         el('p', { class: 'detail-meta' }, meta),
-        w.udise ? el('p', { class: 'detail-meta hint' }, `UDISE ${w.udise}`) : null,
         w.notes ? el('p', { class: 'detail-meta hint' }, w.notes) : null),
       el('div', { class: 'code-panel' + (ph === 'cancelled' || ph === 'ended' ? ' dim' : '') },
         el('div', { class: 'lbl' }, 'Access code'),
@@ -808,7 +877,7 @@ function renderDetail() {
     statCard(inProg, 'In progress'),
     statCard(submitted.length, 'Submitted', true),
     statCard(missing, 'Did not submit'),
-    statCard(avg === null ? '–' : `${avg.toFixed(1)}`, 'Average MCQ score / 16'));
+    statCard(avg === null ? '–' : `${avg.toFixed(1)}`, `Average MCQ score / ${maxScore(w)}`));
 
   // Results
   const counts = { all: at.length, progress: inProg, submitted: submitted.length, missing };
@@ -860,7 +929,7 @@ function renderRows(tbody, w) {
       el('td', { 'data-k': 'status' }, el('span', { class: 'pill ' + s.cls }, s.label), a.minutesLate ? el('span', { class: 'late sub' }, `${a.minutesLate} min late`) : null),
       el('td', { 'data-k': 'started', class: 'num' }, a.startedAt ? `Started ${time(a.startedAt)}` : '–'),
       el('td', { 'data-k': 'submitted', class: 'num' }, a.submittedAt ? `Submitted ${time(a.submittedAt)}` : '–'),
-      el('td', { 'data-k': 'score', class: 'score-cell num' }, a.score === null || a.score === undefined ? '–' : el('b', null, `${a.score}/16`)),
+      el('td', { 'data-k': 'score', class: 'score-cell num' }, a.score === null || a.score === undefined ? '–' : el('b', null, `${a.score}/${maxScore(w)}`)),
       el('td', { 'data-k': 'lang' }, a.lang || ''));
   }));
 }
@@ -933,7 +1002,7 @@ async function copyLink(w) {
 }
 
 function exportCsv(w, at) {
-  const cols = ["Student's Name", 'Mobile Number', "Father's Name", "Father's Mobile Number", 'Grade', 'Status', 'Started At', 'Submitted At', 'Minutes Late', 'Language', 'MCQ Score (/16)'];
+  const cols = ["Student's Name", 'Mobile Number', "Father's Name", "Father's Mobile Number", 'Grade', 'Status', 'Started At', 'Submitted At', 'Minutes Late', 'Language', `MCQ Score (/${maxScore(w)})`];
   const fmt = (ms) => (ms ? `${fDayYear.format(new Date(ms))} ${time(ms)}` : '');
   const esc = (v) => { const s = String(v ?? ''); return /[",\n]/.test(s) || /^[=+\-@]/.test(s) ? `"${(/^[=+\-@]/.test(s) ? "'" : '') + s.replace(/"/g, '""')}"` : s; };
   const lines = [cols.join(',')].concat(at.map((a) => [a.name, a.mobile, a.fatherName, a.fatherMobile, a.grade, statusOf(a, w).label,
