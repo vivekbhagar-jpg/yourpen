@@ -1,7 +1,28 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NxtChapter</title>
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbyNhaszYeuHTivRc6stsY3vEtosFHoOftMjd5o55LpKyxzheu57cj_hUel-Lj3FjkDDwQ/exec">
-<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:20px;text-align:center;background:#0b1f4b;color:#fff;font:18px/1.5 system-ui,sans-serif}h1{margin:0;font-size:36px}a{color:#0b1f4b;background:#fff;border-radius:10px;padding:12px 24px;font-weight:600;text-decoration:none;justify-self:center}</style>
-</head><body><h1>NxtChapter</h1><a href="https://script.google.com/macros/s/AKfycbyNhaszYeuHTivRc6stsY3vEtosFHoOftMjd5o55LpKyxzheu57cj_hUel-Lj3FjkDDwQ/exec">Open NxtChapter</a></body></html>
+<meta name="theme-color" content="#0b1f4b">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}iframe{display:block;width:100%;height:100vh;height:100dvh;border:0}</style>
+</head><body>
+<iframe id="app" title="NxtChapter"></iframe>
+<script>
+// Remembers the NxtChapter sign-in here, because some browsers forget it inside a frame.
+// Only answers Google's app frame inside this page, never another window.
+addEventListener('message', function (e) {
+  if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !e.data || !e.source) return;
+  var w = e.source;
+  while (w !== w.parent) w = w.parent;
+  if (w !== window || e.source === window) return;
+  try {
+    if (e.data.nxtchapter === 'keep') e.data.k ? localStorage.setItem('nxtchapter', String(e.data.k)) : localStorage.removeItem('nxtchapter');
+  } catch (x) {}
+  if (e.data.nxtchapter === 'ask') {
+    var k = '';
+    try { k = localStorage.getItem('nxtchapter') || ''; } catch (x) {}
+    e.source.postMessage({ nxtchapter: 'key', k: k }, e.origin);
+  }
+});
+document.getElementById('app').src = 'https://script.google.com/macros/s/AKfycbyNhaszYeuHTivRc6stsY3vEtosFHoOftMjd5o55LpKyxzheu57cj_hUel-Lj3FjkDDwQ/exec';
+</script>
+</body></html>
